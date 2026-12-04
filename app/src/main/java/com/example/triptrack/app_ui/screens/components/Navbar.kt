@@ -25,8 +25,10 @@ import com.example.triptrack.app_ui.screens.components.icons.trip
 @Composable
 fun Navbar() {
     val SPACED_BY_VAL = 8
+    val NAVBAR_BACKGROUND_COLOR = Color(0xfff3edf7);
+    val NAVBAR_TEXT_COLOR = Color(0xff6750a4);
 
-    Column(modifier = Modifier.fillMaxWidth().background(Color.LightGray).padding(10.dp)
+    Column(modifier = Modifier.fillMaxWidth().background(NAVBAR_BACKGROUND_COLOR).padding(10.dp)
     ) {
         Row(modifier = Modifier.fillMaxWidth(),   horizontalArrangement = Arrangement.spacedBy(40.dp, Alignment.CenterHorizontally
         )
@@ -39,9 +41,10 @@ fun Navbar() {
                 Icon(
                     imageVector = home,
                     contentDescription = null,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(24.dp),
+                    tint=NAVBAR_TEXT_COLOR
                 )
-                Text("Home")
+                Text("Home", color=NAVBAR_TEXT_COLOR)
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(
@@ -51,9 +54,10 @@ fun Navbar() {
                 Icon(
                     imageVector = map,
                     contentDescription = null,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(24.dp),
+                    tint=NAVBAR_TEXT_COLOR
                 )
-                Text("Map")
+                Text("Map", color=NAVBAR_TEXT_COLOR)
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(
@@ -63,9 +67,10 @@ fun Navbar() {
                 Icon(
                     imageVector = trip,
                     contentDescription = null,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(24.dp),
+                    tint=NAVBAR_TEXT_COLOR
                 )
-                Text("Trips")
+                Text("Trips", color=NAVBAR_TEXT_COLOR)
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(
@@ -75,9 +80,10 @@ fun Navbar() {
                 Icon(
                     imageVector = settings,
                     contentDescription = null,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(24.dp),
+                    tint=NAVBAR_TEXT_COLOR
                 )
-                Text("Settings")
+                Text("Settings", color=NAVBAR_TEXT_COLOR)
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(
@@ -87,9 +93,10 @@ fun Navbar() {
                 Icon(
                     imageVector = account_circle,
                     contentDescription = null,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(24.dp),
+                    tint=NAVBAR_TEXT_COLOR
                 )
-                Text("Profile")
+                Text("Profile", color=NAVBAR_TEXT_COLOR)
             }
         }
     }

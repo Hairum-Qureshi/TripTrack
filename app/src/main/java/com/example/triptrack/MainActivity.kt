@@ -21,8 +21,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             TripTrackTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
+                    HomeScreen(
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
@@ -32,17 +31,49 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
+fun HomeScreen(modifier: Modifier = Modifier) {
     Text(
-        text = "Hello $name!",
+        text = "temp: Home Screen",
+        modifier = modifier
+    )
+}
+
+@Composable
+fun MapScreen(modifier: Modifier = Modifier) {
+    Text(
+        text = "temp: Map Screen",
+        modifier = modifier
+    )
+}
+
+@Composable
+fun TripsScreen(modifier: Modifier = Modifier) {
+    Text(
+        text = "temp: Trips Screen",
+        modifier = modifier
+    )
+}
+
+@Composable
+fun SettingsScreen(modifier: Modifier = Modifier) {
+    Text(
+        text = "temp: settings Screen",
+        modifier = modifier
+    )
+}
+
+@Composable
+fun ProfileScreen(modifier: Modifier = Modifier) {
+    Text(
+        text = "temp: Profile Screen",
         modifier = modifier
     )
 }
 
 @Preview(showBackground = true)
 @Composable
-fun GreetingPreview() {
+fun HomeScreenPreview() {
     TripTrackTheme {
-        Greeting("Android")
+        HomeScreen()
     }
 }

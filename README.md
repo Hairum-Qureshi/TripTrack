@@ -15,3 +15,16 @@ TripTrack is an app designed to streamline a user's trips and collection of stop
 - updated README with instructions on how to run
 - 1 code commit from each team member
 - main goal: develop and implemet Figma prototypes
+- RECALL: 3 tasks
+    1. Start, monitor, and tracking a trip
+        - location should be recorded after user remains in area for certain duration, ex: 10-15 mins
+    2. Locate and review a previously recorded trip
+        - retrieving past trip and understanding info recorded in trip
+        - focus of home screen should be seeing these trips
+        - trips should be searchable by name, date, or locaition (maybe all 3)
+    3. Personalize a recorded location with memories
+        - user has ability to attach photograph or written note to location or trip
+        - triptrack should be able to use pic metadata to guess image association with place user stopped
+        - users should be able to add info manually
+        - asks users their preference on photo access and privacy
+        - maintains collection of travel memories

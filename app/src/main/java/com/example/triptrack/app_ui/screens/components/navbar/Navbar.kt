@@ -26,14 +26,12 @@ import com.example.triptrack.app_ui.screens.components.icons.trip
 @Composable
 fun Navbar(currentScreen:String, onScreenChange: (String) -> Unit) {
     val NAVBAR_BACKGROUND_COLOR = Color(0xfff3edf7);
-    val NAVBAR_SELECTED_COLOR = Color(0xffe8def8);
 
     val navItems = mapOf<String, ImageVector>("Home" to home, "Map" to map, "Trips" to trip, "Settings" to settings, "Profile" to account_circle)
 
     Column(modifier = Modifier.fillMaxWidth().background(NAVBAR_BACKGROUND_COLOR).padding(10.dp)
     ) {
-        Row(modifier = Modifier.fillMaxWidth(),   horizontalArrangement = Arrangement.spacedBy(40.dp, Alignment.CenterHorizontally
-        )
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly
         ) {
             navItems.forEach{
                 (navbarText, icon) -> NavbarItem(onScreenChange, navbarText, icon, currentScreen == navbarText);

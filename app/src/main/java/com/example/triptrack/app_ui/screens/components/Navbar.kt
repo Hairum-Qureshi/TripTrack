@@ -24,12 +24,16 @@ import com.example.triptrack.app_ui.screens.components.icons.trip
 
 @Composable
 fun Navbar() {
+    val SPACED_BY_VAL = 8
+
     Column(modifier = Modifier.fillMaxWidth().background(Color.LightGray).padding(10.dp)
     ) {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(modifier = Modifier.fillMaxWidth(),   horizontalArrangement = Arrangement.spacedBy(40.dp, Alignment.CenterHorizontally
+        )
+        ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(
-                    8.dp,
+                    SPACED_BY_VAL.dp,
                     Alignment.CenterVertically
                 )) {
                 Icon(
@@ -41,7 +45,7 @@ fun Navbar() {
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(
-                    8.dp,
+                    SPACED_BY_VAL.dp,
                     Alignment.CenterVertically
                 )) {
                 Icon(
@@ -53,7 +57,7 @@ fun Navbar() {
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(
-                    8.dp,
+                    SPACED_BY_VAL.dp,
                     Alignment.CenterVertically
                 )) {
                 Icon(
@@ -65,7 +69,7 @@ fun Navbar() {
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(
-                    8.dp,
+                    SPACED_BY_VAL.dp,
                     Alignment.CenterVertically
                 )) {
                 Icon(
@@ -77,7 +81,7 @@ fun Navbar() {
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(
-                    8.dp,
+                    SPACED_BY_VAL.dp,
                     Alignment.CenterVertically
                 )) {
                 Icon(

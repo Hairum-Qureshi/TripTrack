@@ -2,6 +2,7 @@ package com.example.triptrack.app_ui.screens.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,7 +24,7 @@ import com.example.triptrack.app_ui.screens.components.icons.settings
 import com.example.triptrack.app_ui.screens.components.icons.trip
 
 @Composable
-fun Navbar() {
+fun Navbar(currentScreen:String, onScreenChange: (String) -> Unit) {
     val SPACED_BY_VAL = 8
     val NAVBAR_BACKGROUND_COLOR = Color(0xfff3edf7);
     val NAVBAR_TEXT_COLOR = Color(0xff6750a4);
@@ -37,7 +38,9 @@ fun Navbar() {
                 verticalArrangement = Arrangement.spacedBy(
                     SPACED_BY_VAL.dp,
                     Alignment.CenterVertically
-                )) {
+                ), modifier = Modifier.clickable{
+                    onScreenChange("Home")
+                }) {
                 Icon(
                     imageVector = home,
                     contentDescription = null,
@@ -50,7 +53,9 @@ fun Navbar() {
                 verticalArrangement = Arrangement.spacedBy(
                     SPACED_BY_VAL.dp,
                     Alignment.CenterVertically
-                )) {
+                ), modifier = Modifier.clickable{
+                    onScreenChange("Map")
+                }) {
                 Icon(
                     imageVector = map,
                     contentDescription = null,
@@ -63,7 +68,9 @@ fun Navbar() {
                 verticalArrangement = Arrangement.spacedBy(
                     SPACED_BY_VAL.dp,
                     Alignment.CenterVertically
-                )) {
+                ), modifier = Modifier.clickable{
+                    onScreenChange("Trips")
+                }) {
                 Icon(
                     imageVector = trip,
                     contentDescription = null,
@@ -76,7 +83,9 @@ fun Navbar() {
                 verticalArrangement = Arrangement.spacedBy(
                     SPACED_BY_VAL.dp,
                     Alignment.CenterVertically
-                )) {
+                ), modifier = Modifier.clickable{
+                    onScreenChange("Settings")
+                }) {
                 Icon(
                     imageVector = settings,
                     contentDescription = null,
@@ -89,7 +98,9 @@ fun Navbar() {
                 verticalArrangement = Arrangement.spacedBy(
                     SPACED_BY_VAL.dp,
                     Alignment.CenterVertically
-                )) {
+                ), modifier = Modifier.clickable{
+                    onScreenChange("Profile")
+                }) {
                 Icon(
                     imageVector = account_circle,
                     contentDescription = null,

@@ -1,4 +1,4 @@
-package com.example.triptrack.ui.theme
+package com.example.triptrack.app_ui.screens.components.theme
 
 import androidx.compose.ui.graphics.Color
 

@@ -10,7 +10,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.navigation.compose.rememberNavController
 import com.example.triptrack.ui.theme.TripTrackTheme
 
 class MainActivity : ComponentActivity() {
@@ -20,8 +22,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             TripTrackTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
+                    HomeScreen(
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
@@ -31,17 +32,39 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
+fun HomeScreen(modifier: Modifier = Modifier) {
+    Text("temp: Home Screen",
+        modifier = modifier)
+}
+
+@Composable
+fun MapScreen(modifier: Modifier = Modifier) {
+    Text("temp: Map Screen",
+        modifier = modifier)
+}
+
+@Composable
+fun TripsScreen(modifier: Modifier = Modifier) {
+    Text("temp: Screen Screen",
+        modifier = modifier)
+}
+
+@Composable
+fun SettingsScreen(modifier: Modifier = Modifier) {
+    Text("temp: Settings Screen",
+        modifier = modifier)
+}
+
+@Composable
+fun ProfileScreen(modifier: Modifier = Modifier) {
+    Text("temp: Profile Screen",
+        modifier = modifier)
 }
 
 @Preview(showBackground = true)
 @Composable
-fun GreetingPreview() {
+fun HomePreview() {
     TripTrackTheme {
-        Greeting("Android")
+        HomeScreen()
     }
 }

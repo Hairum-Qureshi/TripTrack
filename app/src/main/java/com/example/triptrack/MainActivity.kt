@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -30,6 +31,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.material3.Icon
+import androidx.compose.ui.Alignment
 import com.example.triptrack.app_ui.screens.components.theme.TripTrackTheme
 
 class MainActivity : ComponentActivity() {
@@ -51,43 +53,58 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun HomeScreen(modifier: Modifier = Modifier) {
-    Text(
-        text = "temp: Home Screen",
-        modifier = modifier
-    )
+    Box(modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = "temp: Home Screen",
+        )
+    }
 
 }
 
 @Composable
 fun MapScreen(modifier: Modifier = Modifier) {
-    Text(
-        text = "temp: Map Screen",
-        modifier = modifier
-    )
+    Box(modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = "temp: Map Screen",
+        )
+    }
 }
 
 @Composable
 fun TripsScreen(modifier: Modifier = Modifier) {
-    Text(
-        text = "temp: Trips Screen",
-        modifier = modifier
-    )
+    Box(modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = "temp: MyTrips Screen",
+        )
+    }
 }
 
 @Composable
 fun SettingsScreen(modifier: Modifier = Modifier) {
-    Text(
-        text = "temp: settings Screen",
-        modifier = modifier
-    )
+    Box(modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = "temp: Settings Screen",
+        )
+    }
 }
 
 @Composable
 fun ProfileScreen(modifier: Modifier = Modifier) {
-    Text(
-        text = "temp: Profile Screen",
-        modifier = modifier
-    )
+    Box(modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = "temp: Profile Screen",
+        )
+    }
 }
 
 enum class Destination(

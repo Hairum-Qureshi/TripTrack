@@ -6,6 +6,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,7 +26,9 @@ fun BottomNavBar(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
     val startDestination = Destination.HOME
     var selectedDest by rememberSaveable { mutableIntStateOf(startDestination.ordinal) }
-    val NAVBAR_BACKGROUND_COLOR = Color(0xfff3edf7);
+    val NAVBAR_BACKGROUND_COLOR = Color(0xfff3edf7)
+    val NAVBAR_TEXT_COLOR = Color(0xff6750a4)
+    val NAVBAR_SELECTED_COLOR = Color(0xffe8def8)
 
     Scaffold(
         modifier = modifier,
@@ -45,7 +48,16 @@ fun BottomNavBar(modifier: Modifier = Modifier) {
                                 contentDescription = destination.contentDescription
                             )
                         },
-                        label = { Text(destination.label) }
+                        label = {
+                            Text(destination.label)
+                        },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = NAVBAR_TEXT_COLOR,
+                            selectedTextColor = NAVBAR_TEXT_COLOR,
+                            unselectedIconColor = NAVBAR_TEXT_COLOR,
+                            unselectedTextColor = NAVBAR_TEXT_COLOR,
+                            indicatorColor = NAVBAR_SELECTED_COLOR
+                        )
                     )
                 }
             }

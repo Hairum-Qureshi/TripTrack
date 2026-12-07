@@ -8,9 +8,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.example.triptrack.app_ui.screens.HomeScreen
 import com.example.triptrack.app_ui.screens.MapScreen
+import com.example.triptrack.app_ui.screens.ProfileScreen
 import com.example.triptrack.app_ui.screens.SettingsScreen
+import com.example.triptrack.app_ui.screens.StartNewTrip
+import com.example.triptrack.app_ui.screens.TrackingMode
 import com.example.triptrack.app_ui.screens.TripsScreen
-import com.example.triptrack.app_ui.screens.components.ProfileScreen
 import com.example.triptrack.enums.Destination
 
 @Composable
@@ -24,44 +26,27 @@ fun AppNavHost(
         startDestination = startDestination.route,
         modifier = modifier
     ) {
+        composable("start_new_trip") {
+            StartNewTrip(navController = navController)
+        }
+
+        composable("tracking_mode/{tripName}") { backStackEntry ->
+            val tripName = backStackEntry.arguments
+                ?.getString("tripName") ?: "New Trip"
+
+            TrackingMode(
+                navController = navController,
+                tripName = tripName
+            )
+        }
         Destination.entries.forEach { destination ->
-            when (destination) {
-                Destination.HOME -> composable(destination.route) {
-                    HomeScreen(
-                        onGoToTrip = {
-                            tripName ->
-                            navController.navigate(
-                                "${Destination.TRIPS.route}/$tripName"
-                            )
-                        }
-                    )
-                }
-
-                Destination.TRIPS -> composable(
-                    route = "${destination.route}/{tripName}"
-                ) { backStackEntry ->
-
-                    val tripName = backStackEntry.arguments
-                        ?.getString("tripName")
-
-                    TripsScreen(
-                        tripName = tripName,
-                        onBack = {
-                            navController.popBackStack()
-                        }
-                    )
-                }
-
-                Destination.MAP -> composable(destination.route) {
-                    MapScreen()
-                }
-
-                Destination.SETTINGS -> composable(destination.route) {
-                    SettingsScreen()
-                }
-
-                Destination.PROFILE -> composable(destination.route) {
-                    ProfileScreen()
+            composable(destination.route) {
+                when (destination) {
+                    Destination.HOME -> HomeScreen(modifier, navController)
+                    Destination.MAP -> MapScreen()
+                    Destination.TRIPS -> TripsScreen()
+                    Destination.SETTINGS -> SettingsScreen()
+                    Destination.PROFILE -> ProfileScreen()
                 }
             }
         }

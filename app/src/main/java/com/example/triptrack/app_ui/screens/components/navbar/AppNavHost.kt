@@ -26,7 +26,7 @@ fun AppNavHost(
         modifier = modifier
     ) {
         composable("start_new_trip") {
-            StartNewTrip()
+            StartNewTrip(navController)
         }
         Destination.entries.forEach { destination ->
             composable(destination.route) {

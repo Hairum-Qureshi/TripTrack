@@ -6,7 +6,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import com.example.triptrack.app_ui.screens.HomeScreen
+//import com.example.triptrack.app_ui.screens.HomeScreen
 import com.example.triptrack.app_ui.screens.MapScreen
 import com.example.triptrack.app_ui.screens.SettingsScreen
 import com.example.triptrack.app_ui.screens.TripsScreen
@@ -28,7 +28,7 @@ fun AppNavHost(
         Destination.entries.forEach { destination ->
             composable(destination.route) {
                 when (destination) {
-                    Destination.HOME -> HomeScreen()
+                    Destination.HOME -> LocationDetailsScreen()
                     Destination.MAP -> MapScreen()
                     Destination.TRIPS -> TripsScreen()
                     Destination.SETTINGS -> SettingsScreen()

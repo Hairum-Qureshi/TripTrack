@@ -39,11 +39,25 @@ fun AppNavHost(
                 tripName = tripName
             )
         }
+
+        composable("trip_details/{tripName}") { backStackEntry ->
+
+            val tripName = backStackEntry.arguments
+                ?.getString("tripName")
+
+            TripsScreen(
+                tripName = tripName,
+                onBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
         Destination.entries.forEach { destination ->
             composable(destination.route) {
                 when (destination) {
                     Destination.HOME -> HomeScreen(modifier, navController)
-                    Destination.MAP -> MapScreen()
+                    Destination.MAP -> MapScreen(modifier, navController = navController)
                     Destination.TRIPS -> TripsScreen()
                     Destination.SETTINGS -> SettingsScreen()
                     Destination.PROFILE -> ProfileScreen()

@@ -5,7 +5,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
 import com.example.triptrack.app_ui.screens.components.theme.TripTrackTheme
 import com.example.triptrack.app_ui.screens.components.navbar.BottomNavBar
@@ -17,9 +16,9 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             TripTrackTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    BottomNavBar()
-                }
+                BottomNavBar(
+                    modifier = Modifier.fillMaxSize()
+                )
             }
         }
     }

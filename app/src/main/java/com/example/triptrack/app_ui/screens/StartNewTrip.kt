@@ -1,11 +1,18 @@
 package com.example.triptrack.app_ui.screens
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -15,7 +22,9 @@ import java.util.Locale
 import java.util.TimeZone
 
 @Composable
-fun StartNewTrip() {
+fun StartNewTrip(
+    onBack: () -> Unit = {}
+) {
     val tripName = rememberTextFieldState()
     val dateRangePickerState = rememberDateRangePickerState()
 
@@ -26,82 +35,144 @@ fun StartNewTrip() {
     var startDate by remember { mutableStateOf<Long?>(null) }
     var endDate by remember { mutableStateOf<Long?>(null) }
 
+    val purple = Color(0xFF6750A4)
+    val lightPurple = Color(0xFFE8DEF8)
+    val darkPurple = Color(0xFF4F378B)
+
     Column(
         modifier = Modifier
-            .fillMaxWidth()
-            .padding(
-                top = 40.dp,
-                start = 30.dp,
-                end = 30.dp,
-                bottom = 40.dp
-            ),
-        verticalArrangement = Arrangement.spacedBy(20.dp)
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp, vertical = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(28.dp)
     ) {
-        Text(
-            text = "Start a New Trip",
-            fontSize = 30.sp,
-            fontWeight = FontWeight.Bold
-        )
 
-        OutlinedTextField(
-            state = tripName,
-            label = { Text("Enter Trip Name") },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        HorizontalDivider()
-
-        Text(
-            text = "Trip Length",
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Bold
-        )
-
+        // Page heading
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("Set Trip Dates")
+            IconButton(onClick = onBack) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Go back",
+                    modifier = Modifier.size(30.dp)
+                )
+            }
 
-            Switch(
-                checked = hasTripLength,
-                onCheckedChange = { hasTripLength = it }
+            Text(
+                text = "Start a New Trip:",
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Bold
             )
         }
 
-        if (hasTripLength) {
-            OutlinedButton(
-                onClick = {
-                    dateRangePickerState.setSelection(
-                        startDate,
-                        endDate
+        Column(
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Text(
+                text = "Trip Name:",
+                fontSize = 22.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+
+            OutlinedTextField(
+                state = tripName,
+                placeholder = {
+                    Text(
+                        text = "Enter Trip Name (Location, Event, etc.)",
+                        fontSize = 14.sp
                     )
-                    showDatePicker = true
                 },
+                shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = lightPurple,
+                    unfocusedContainerColor = lightPurple,
+                    focusedBorderColor = purple,
+                    unfocusedBorderColor = darkPurple,
+                    cursorColor = purple
+                ),
                 modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    if (startDate != null && endDate != null)
-                        "${formatTripDate(startDate!!)} - ${formatTripDate(endDate!!)}"
-                    else
-                        "Select Date Range"
-                )
-            }
+            )
         }
 
-        HorizontalDivider()
+        Column(
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                text = "Trip Length:",
+                fontSize = 22.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Set Trip Dates?",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Medium
+                )
+
+                Switch(
+                    checked = hasTripLength,
+                    onCheckedChange = { hasTripLength = it },
+                    colors = SwitchDefaults.colors(
+                        checkedTrackColor = purple,
+                        checkedThumbColor = Color.White
+                    )
+                )
+            }
+
+            if (hasTripLength) {
+                OutlinedButton(
+                    onClick = {
+                        dateRangePickerState.setSelection(
+                            startDate,
+                            endDate
+                        )
+                        showDatePicker = true
+                    },
+                    shape = RoundedCornerShape(10.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = darkPurple
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 52.dp)
+                ) {
+                    Text(
+                        text = if (startDate != null && endDate != null)
+                            "${formatTripDate(startDate!!)} - " +
+                                    formatTripDate(endDate!!)
+                        else
+                            "Select Date Range",
+                        fontSize = 15.sp
+                    )
+                }
+            }
+        }
 
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Share with Friends")
+            Text(
+                text = "Share with Friends?",
+                fontSize = 22.sp,
+                fontWeight = FontWeight.SemiBold
+            )
 
             Switch(
                 checked = shareWithFriends,
-                onCheckedChange = { shareWithFriends = it }
+                onCheckedChange = { shareWithFriends = it },
+                colors = SwitchDefaults.colors(
+                    checkedTrackColor = purple,
+                    checkedThumbColor = Color.White
+                )
             )
         }
 
@@ -112,9 +183,34 @@ fun StartNewTrip() {
             enabled = tripName.text.isNotBlank() &&
                     (!hasTripLength ||
                             (startDate != null && endDate != null)),
-            modifier = Modifier.fillMaxWidth()
+            shape = RoundedCornerShape(18.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = lightPurple,
+                contentColor = darkPurple,
+                disabledContainerColor = lightPurple.copy(alpha = 0.5f),
+                disabledContentColor = darkPurple.copy(alpha = 0.5f)
+            ),
+            elevation = ButtonDefaults.buttonElevation(
+                defaultElevation = 4.dp,
+                pressedElevation = 1.dp
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(60.dp)
         ) {
-            Text("Start Traveling")
+            Icon(
+                imageVector = Icons.Default.AddCircle,
+                contentDescription = null,
+                modifier = Modifier.size(24.dp)
+            )
+
+            Spacer(modifier = Modifier.width(10.dp))
+
+            Text(
+                text = "Start Traveling!",
+                fontSize = 18.sp,
+                fontWeight = FontWeight.SemiBold
+            )
         }
     }
 

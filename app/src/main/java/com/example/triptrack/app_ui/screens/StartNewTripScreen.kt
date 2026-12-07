@@ -96,7 +96,7 @@ fun StartNewTrip(
             ) {
                 Text(
                     text = "Set Trip Dates?",
-                    fontSize = 16.sp,
+                    fontSize = 22.sp,
                     fontWeight = FontWeight.Medium
                 )
 

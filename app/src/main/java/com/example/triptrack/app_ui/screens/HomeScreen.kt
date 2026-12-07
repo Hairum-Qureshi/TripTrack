@@ -46,7 +46,7 @@ fun HomeScreen(
                 0 -> TripSpotlightFeed(
                     modifier = Modifier.fillMaxSize(),
                     onGoToTrip = {
-                        navController.navigate("start_new_trip")
+                        navController.navigate("trip_details/doesntmatter")
                     }
                 )
 

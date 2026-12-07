@@ -7,6 +7,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.example.triptrack.app_ui.screens.HomeScreen
+import com.example.triptrack.app_ui.screens.LocationDetailsScreen
+import com.example.triptrack.app_ui.screens.TripDetailsScreen
 import com.example.triptrack.app_ui.screens.MapScreen
 import com.example.triptrack.app_ui.screens.ProfileScreen
 import com.example.triptrack.app_ui.screens.SettingsScreen
@@ -28,6 +30,14 @@ fun AppNavHost(
     ) {
         composable("start_new_trip") {
             StartNewTrip(navController = navController)
+        }
+
+        composable("trip_details/{tripName}") { backStackEntry ->
+            TripDetailsScreen()
+        }
+
+        composable("location_details/{locationName}") { backStackEntry ->
+            LocationDetailsScreen()
         }
 
         composable("tracking_mode/{tripName}") { backStackEntry ->

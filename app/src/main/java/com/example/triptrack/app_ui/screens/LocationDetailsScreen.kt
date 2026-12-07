@@ -37,8 +37,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-val ICON_PURPLE = Color(0xff6750a4)
-
 @Composable
 fun LocationDetailsScreen(modifier: Modifier = Modifier) {
     Column(

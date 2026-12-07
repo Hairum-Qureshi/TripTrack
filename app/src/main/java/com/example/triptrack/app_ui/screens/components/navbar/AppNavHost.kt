@@ -8,6 +8,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.example.triptrack.app_ui.screens.HomeScreen
 import com.example.triptrack.app_ui.screens.LocationDetailsScreen
+import com.example.triptrack.app_ui.screens.EditLocationDetailsScreen
 import com.example.triptrack.app_ui.screens.TripDetailsScreen
 import com.example.triptrack.app_ui.screens.MapScreen
 import com.example.triptrack.app_ui.screens.ProfileScreen
@@ -32,12 +33,22 @@ fun AppNavHost(
             StartNewTrip(navController = navController)
         }
 
-        composable("trip_details/{tripName}") { backStackEntry ->
+        composable("trip_details/{tripName}") {
             TripDetailsScreen()
         }
 
         composable("location_details/{locationName}") { backStackEntry ->
+            val locationName = backStackEntry.arguments?.getString("locationName") ?: ""
             LocationDetailsScreen(
+                onBack = { navController.popBackStack() },
+                onEditLocation = {
+                    navController.navigate("edit_location_details/$locationName")
+                }
+            )
+        }
+
+        composable("edit_location_details/{locationName}") {
+            EditLocationDetailsScreen(
                 onBack = { navController.popBackStack() }
             )
         }

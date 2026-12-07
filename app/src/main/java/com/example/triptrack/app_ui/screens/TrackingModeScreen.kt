@@ -19,6 +19,8 @@ import androidx.navigation.NavController
 import com.example.triptrack.app_ui.screens.components.PulsingCircle
 import com.example.triptrack.app_ui.screens.components.TripStop
 import com.example.triptrack.app_ui.screens.components.WaitingForStop
+import androidx.compose.runtime.*
+import com.example.triptrack.app_ui.screens.components.Timer
 
 @Composable
 fun TrackingMode(
@@ -27,6 +29,7 @@ fun TrackingMode(
 ) {
     val purple = Color(0xFF4F378B)
     val lightPurple = Color(0xFFE8DEF8)
+
 
     Column(
         modifier = Modifier
@@ -64,7 +67,7 @@ fun TrackingMode(
             Spacer(modifier = Modifier.weight(1f))
 
             Text(
-                text = "10:02:48",
+                text = Timer(),
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Medium
             )

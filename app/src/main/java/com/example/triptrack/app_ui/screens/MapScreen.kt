@@ -1,9 +1,8 @@
 package com.example.triptrack.app_ui.screens
 
-import android.webkit.WebView
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -13,20 +12,26 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
 import com.example.triptrack.app_ui.screens.components.InteractiveGlobe
 import com.example.triptrack.app_ui.screens.components.TravelStat
-import android.webkit.JavascriptInterface
-import android.os.Handler
-import android.os.Looper
 import androidx.compose.runtime.*
+import androidx.navigation.NavController
 import com.example.triptrack.app_ui.screens.components.TravelMapOverlay
 @Composable
-fun MapScreen(modifier: Modifier = Modifier) {
+fun MapScreen(modifier: Modifier = Modifier, navController: NavController
+) {
 
     var selectedLocation by remember {
         mutableStateOf<String?>(null)
     }
+
+    val locationToTrip = mapOf(
+        "Philadelphia, PA, United States" to "Philadelphia Trip",
+        "Boston, MA, United States" to "Boston Trip",
+        "New York, NY, United States" to "New York Trip",
+        "Baltimore, MD, United States" to "Baltimore Trip",
+        "Washington, D.C., United States" to "Washington DC Trip"
+    )
 
     Box(
         modifier = modifier
@@ -92,7 +97,6 @@ fun MapScreen(modifier: Modifier = Modifier) {
             )
         }
 
-        // Display overlay when a location is selected
         selectedLocation?.let { location ->
             TravelMapOverlay(
                 location = location,
@@ -103,7 +107,15 @@ fun MapScreen(modifier: Modifier = Modifier) {
                     selectedLocation = null
                 },
                 onViewTrip = {
-                    // TODO: Navigate to trip details
+                    val tripName = locationToTrip[location]
+
+                    if (tripName != null) {
+                        selectedLocation = null
+
+                        navController.navigate(
+                            "trip_details/${Uri.encode(tripName)}"
+                        )
+                    }
                 },
                 onDeleteTrip = {
                     // TODO: Delete saved trip location

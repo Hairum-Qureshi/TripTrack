@@ -57,7 +57,7 @@ fun AppNavHost(
             composable(destination.route) {
                 when (destination) {
                     Destination.HOME -> HomeScreen(modifier, navController)
-                    Destination.MAP -> MapScreen()
+                    Destination.MAP -> MapScreen(modifier, navController = navController)
                     Destination.TRIPS -> TripsScreen()
                     Destination.SETTINGS -> SettingsScreen()
                     Destination.PROFILE -> ProfileScreen()

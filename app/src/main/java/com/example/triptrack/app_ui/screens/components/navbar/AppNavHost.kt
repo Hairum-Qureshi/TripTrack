@@ -13,6 +13,8 @@ import com.example.triptrack.app_ui.screens.SettingsScreen
 import com.example.triptrack.app_ui.screens.StartNewTrip
 import com.example.triptrack.app_ui.screens.TrackingMode
 import com.example.triptrack.app_ui.screens.TripsScreen
+import com.example.triptrack.app_ui.screens.LocationDetailsScreen
+import com.example.triptrack.app_ui.screens.components.ProfileScreen
 import com.example.triptrack.enums.Destination
 
 @Composable
@@ -47,6 +49,7 @@ fun AppNavHost(
                     Destination.TRIPS -> TripsScreen()
                     Destination.SETTINGS -> SettingsScreen()
                     Destination.PROFILE -> ProfileScreen()
+                    Destination.LOCATIONDETAILS -> LocationDetailsScreen()
                 }
             }
         }

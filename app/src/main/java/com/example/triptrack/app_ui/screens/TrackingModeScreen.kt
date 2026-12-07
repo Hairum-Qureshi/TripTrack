@@ -1,5 +1,6 @@
 package com.example.triptrack.app_ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -7,7 +8,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -19,8 +20,8 @@ import androidx.navigation.NavController
 import com.example.triptrack.app_ui.screens.components.PulsingCircle
 import com.example.triptrack.app_ui.screens.components.TripStop
 import com.example.triptrack.app_ui.screens.components.WaitingForStop
-import androidx.compose.runtime.*
 import com.example.triptrack.app_ui.screens.components.Timer
+import com.example.triptrack.enums.Destination
 
 @Composable
 fun TrackingMode(
@@ -30,13 +31,49 @@ fun TrackingMode(
     val purple = Color(0xFF4F378B)
     val lightPurple = Color(0xFFE8DEF8)
 
+    var showEndTrip by remember {
+        mutableStateOf(false)
+    }
+
+    val recordedTime = Timer()
+
+    val recordedLocations = listOf(
+        "Independence Hall",
+        "Museum of Art"
+    )
+
+    val visitingMinutes = 40 + 160
+
+    BackHandler(enabled = showEndTrip) {
+        showEndTrip = false
+    }
+
+    if (showEndTrip) {
+        EndTripScreen(
+            locations = recordedLocations,
+            recordedTime = recordedTime,
+            visitingMinutes = visitingMinutes,
+            onEndAndSave = {
+                // TODO: Save recorded trip data
+
+                navController.popBackStack(
+                    Destination.HOME.route,
+                    inclusive = false
+                )
+            },
+            onKeepRecording = {
+                showEndTrip = false
+            }
+        )
+
+        return
+    }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 24.dp, vertical = 24.dp)
     ) {
-        // Trip name
         Text(
             text = tripName,
             fontSize = 32.sp,
@@ -47,7 +84,6 @@ fun TrackingMode(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Tracking status and timer
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -67,7 +103,7 @@ fun TrackingMode(
             Spacer(modifier = Modifier.weight(1f))
 
             Text(
-                text = Timer(),
+                text = recordedTime,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Medium
             )
@@ -80,7 +116,6 @@ fun TrackingMode(
             thickness = 2.dp
         )
 
-        // Scrollable trip timeline
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -108,10 +143,9 @@ fun TrackingMode(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        // End trip button
         Button(
             onClick = {
-                // TODO: End trip tracking
+                showEndTrip = true
             },
             modifier = Modifier
                 .fillMaxWidth()

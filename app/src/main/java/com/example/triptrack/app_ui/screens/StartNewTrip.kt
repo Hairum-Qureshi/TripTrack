@@ -6,7 +6,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -16,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.triptrack.app_ui.screens.components.ScreenHeader
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -47,25 +47,7 @@ fun StartNewTrip(
         verticalArrangement = Arrangement.spacedBy(28.dp)
     ) {
 
-        // Page heading
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            IconButton(onClick = onBack) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Go back",
-                    modifier = Modifier.size(30.dp)
-                )
-            }
-
-            Text(
-                text = "Start a New Trip:",
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold
-            )
-        }
+        ScreenHeader("Start a New Trip:", onBack)
 
         Column(
             verticalArrangement = Arrangement.spacedBy(16.dp)

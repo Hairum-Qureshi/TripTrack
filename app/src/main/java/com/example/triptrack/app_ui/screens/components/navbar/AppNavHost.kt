@@ -8,6 +8,7 @@ import androidx.navigation.compose.composable
 import com.example.triptrack.app_ui.screens.HomeScreen
 import com.example.triptrack.app_ui.screens.MapScreen
 import com.example.triptrack.app_ui.screens.SettingsScreen
+import com.example.triptrack.app_ui.screens.StartNewTrip
 import com.example.triptrack.app_ui.screens.TripsScreen
 import com.example.triptrack.app_ui.screens.components.ProfileScreen
 import com.example.triptrack.enums.Destination
@@ -16,16 +17,19 @@ import com.example.triptrack.enums.Destination
 fun AppNavHost(
     navController: NavHostController,
     startDestination: Destination,
-    modifier: Modifier = Modifier
+    modifier: Modifier
 ) {
     NavHost(
         navController,
         startDestination = startDestination.route
     ) {
+        composable("start_new_trip") {
+            StartNewTrip()
+        }
         Destination.entries.forEach { destination ->
             composable(destination.route) {
                 when (destination) {
-                    Destination.HOME -> HomeScreen()
+                    Destination.HOME -> HomeScreen(Modifier, navController)
                     Destination.MAP -> MapScreen()
                     Destination.TRIPS -> TripsScreen()
                     Destination.SETTINGS -> SettingsScreen()

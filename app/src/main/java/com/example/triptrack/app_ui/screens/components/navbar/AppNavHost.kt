@@ -30,7 +30,7 @@ fun AppNavHost(
             StartNewTrip(navController)
         }
         composable("tracking_mode") {
-            TrackingMode()
+            TrackingMode(navController)
         }
         Destination.entries.forEach { destination ->
             composable(destination.route) {

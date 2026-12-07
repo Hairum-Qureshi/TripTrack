@@ -42,7 +42,7 @@ fun LocationDetailsScreen(modifier: Modifier = Modifier) {
             .background(Color.White)
             .padding(24.dp)
     ) {
-        Row(
+        Row( // Header
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 12.dp),
@@ -66,13 +66,13 @@ fun LocationDetailsScreen(modifier: Modifier = Modifier) {
             )
         }
         Spacer(modifier= Modifier.weight(1f))
-        Column(
+        Column( // container for the location details
             modifier = Modifier
             .fillMaxSize()
             .border(1.dp, Color.Black, RoundedCornerShape(30.dp))
-            .padding(12.dp)
+            .padding(horizontal = 20.dp)
         ) {
-            Image(
+            Image(// image of location
                 imageVector = Icons.Filled.Image,
                 contentDescription = "featured image",
                 contentScale = ContentScale.FillBounds,
@@ -97,8 +97,8 @@ fun LocationDetailsScreen(modifier: Modifier = Modifier) {
                 )
             }
             Spacer(modifier = Modifier.height(20.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal =12.dp),
+            Row( // row for arrival time and time spent
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(50.dp),
             ){
                 Column(
@@ -143,6 +143,16 @@ fun LocationDetailsScreen(modifier: Modifier = Modifier) {
                         fontSize = 14.sp
                     )
                 }
+            }
+            Spacer(modifier = Modifier.height(20.dp))
+            Column(
+                modifier = Modifier
+                    .height(200.dp)
+                    .fillMaxWidth()
+                    .border(1.dp, Color.Black, RoundedCornerShape(30.dp))
+                    .padding(12.dp)
+            ){
+
             }
         }
 

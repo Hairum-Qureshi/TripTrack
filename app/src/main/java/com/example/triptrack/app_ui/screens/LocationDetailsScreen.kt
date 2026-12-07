@@ -21,7 +21,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccessTime
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Upload
@@ -41,7 +43,8 @@ fun LocationDetailsScreen(modifier: Modifier = Modifier) {
         modifier = modifier
             .fillMaxSize()
             .background(Color.White)
-            .padding(24.dp)
+            .padding(horizontal = 20.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp)
     ) {
         Row( // Header
             modifier = Modifier
@@ -66,13 +69,6 @@ fun LocationDetailsScreen(modifier: Modifier = Modifier) {
                 color = Color.Gray
             )
         }
-        Spacer(modifier= Modifier.weight(1f))
-        Column( // container for the location details
-            modifier = Modifier
-            .fillMaxSize()
-            .border(1.dp, Color.Black, RoundedCornerShape(30.dp))
-            .padding(horizontal = 20.dp, vertical = 10.dp)
-        ) {
             Box( // image of the location
                 modifier = Modifier
                     .fillMaxWidth()
@@ -87,7 +83,6 @@ fun LocationDetailsScreen(modifier: Modifier = Modifier) {
                     modifier = Modifier.size(56.dp)
                 )
             }
-            Spacer(modifier = Modifier.height(5.dp))
             Text(
                 textAlign = TextAlign.Left,
                 text = "Independence Hall",
@@ -107,17 +102,18 @@ fun LocationDetailsScreen(modifier: Modifier = Modifier) {
                 )
             }
             Spacer(modifier = Modifier.height(5.dp))
-            Row( // row for arrival time and time spent
+            Row(
+                // row for arrival time and time spent
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(50.dp),
-            ){
+            ) {
                 Column(
                     modifier = Modifier
                         .weight(1f)
                         .background(color = Color.LightGray, shape = RoundedCornerShape(20.dp))
                         .padding(12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
-                ){
+                ) {
                     Icon(
                         imageVector = Icons.Filled.AccessTime,
                         contentDescription = "Arrival Time",
@@ -138,7 +134,7 @@ fun LocationDetailsScreen(modifier: Modifier = Modifier) {
                         .background(color = Color.LightGray, shape = RoundedCornerShape(20.dp))
                         .padding(12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
-                ){
+                ) {
                     Icon(
                         imageVector = Icons.Filled.Timer,
                         contentDescription = "Time Spent",
@@ -154,7 +150,7 @@ fun LocationDetailsScreen(modifier: Modifier = Modifier) {
                     )
                 }
             }
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(5.dp))
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -173,7 +169,56 @@ fun LocationDetailsScreen(modifier: Modifier = Modifier) {
                     fontSize = 14.sp
                 )
             }
-        }
-
+            Row() {
+                Icon(
+                    imageVector = Icons.Filled.Info,
+                    contentDescription = "Info",
+                    tint = ICON_PURPLE
+                )
+                Text(
+                    text = "Photos will appear under the 'Philadelphia' tag",
+                    fontSize = 12.sp
+                )
+            }
+            Spacer(modifier = Modifier.height(5.dp))
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .border(1.dp, Color.Black, RoundedCornerShape(5.dp))
+                    .padding(16.dp)
+            ) {
+                Text(
+                    text = "Notes",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = "No Notes Added",
+                    fontSize = 14.sp
+                )
+            }
+            Row() {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .background(color = ICON_PURPLE, shape = RoundedCornerShape(20.dp))
+                        .padding(12.dp).clickable { /* TODO: Send to edit page */ },
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ){Row()
+                    {
+                        Icon(
+                            imageVector = Icons.Filled.Edit,
+                            contentDescription = "Edit",
+                            tint = Color.White,
+                            modifier = Modifier.padding(start = 4.dp)
+                        )
+                        Text(
+                            text = "Edit Stop Details",
+                            fontSize = 14.sp,
+                            color = Color.White
+                        )
+                    }
+                }
+            }
     }
 }

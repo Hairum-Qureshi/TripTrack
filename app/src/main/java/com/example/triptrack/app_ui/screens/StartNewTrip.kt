@@ -161,7 +161,7 @@ fun StartNewTrip(
 
         Button(
             onClick = {
-                // TODO: Start tracking the trip
+                navController.navigate("tracking_mode")
             },
             enabled = tripName.text.isNotBlank() &&
                     (!hasTripLength ||

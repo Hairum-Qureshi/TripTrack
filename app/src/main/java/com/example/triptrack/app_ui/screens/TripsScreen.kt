@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -93,15 +94,24 @@ private val savedTrips = listOf(
 )
 
 @Composable
-fun TripsScreen(onBack: (() -> Unit)? = null,
-                tripName: String? = null) {
+fun TripsScreen(
+    onBack: (() -> Unit)? = null,
+    tripName: String? = null,
+    onLocationClick: ((String) -> Unit)? = null
+) {
 
-    var search by remember { mutableStateOf("") }
-    var selectedFilter by remember { mutableStateOf("All") }
-    var selectedTrip by remember {
-        mutableStateOf( savedTrips.find { it.name == tripName})
+    var search by rememberSaveable { mutableStateOf("") }
+    var selectedFilter by rememberSaveable { mutableStateOf("All") }
+    var selectedTripName by rememberSaveable { mutableStateOf(tripName) }
+    var showGallery by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(tripName) {
+        if (tripName != null) {
+            selectedTripName = tripName
+        }
     }
-    var showGallery by remember { mutableStateOf(false) }
+
+    val selectedTrip = savedTrips.find { it.name == selectedTripName }
 
     BackHandler(
         enabled = selectedTrip != null
@@ -109,7 +119,7 @@ fun TripsScreen(onBack: (() -> Unit)? = null,
         if (showGallery) {
             showGallery = false
         } else {
-            selectedTrip = null
+            selectedTripName = null
         }
     }
 
@@ -124,8 +134,9 @@ fun TripsScreen(onBack: (() -> Unit)? = null,
         } else {
             SavedTripDetails(
                 trip = trip,
-                onBack = { selectedTrip = null },
-                onGallery = { showGallery = true }
+                onBack = { selectedTripName = null },
+                onGallery = { showGallery = true },
+                onLocationClick = onLocationClick
             )
         }
         return
@@ -262,7 +273,7 @@ fun TripsScreen(onBack: (() -> Unit)? = null,
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable {
-                            selectedTrip = tripItem
+                            selectedTripName = tripItem.name
                         }
                         .padding(vertical = 20.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -315,7 +326,8 @@ fun TripsScreen(onBack: (() -> Unit)? = null,
 private fun SavedTripDetails(
     trip: SavedTrip,
     onBack: () -> Unit,
-    onGallery: () -> Unit
+    onGallery: () -> Unit,
+    onLocationClick: ((String) -> Unit)? = null
 ) {
 
     Column(
@@ -373,6 +385,7 @@ private fun SavedTripDetails(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .clickable { onLocationClick?.invoke(location) }
                         .padding(vertical = 16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {

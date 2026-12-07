@@ -1,6 +1,5 @@
 package com.example.triptrack.app_ui.screens.components.navbar
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -25,7 +24,11 @@ import com.example.triptrack.enums.Destination
 fun BottomNavBar(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
     val startDestination = Destination.HOME
-    var selectedDest by rememberSaveable { mutableIntStateOf(startDestination.ordinal) }
+
+    var selectedDest by rememberSaveable {
+        mutableIntStateOf(startDestination.ordinal)
+    }
+
     val NAVBAR_BACKGROUND_COLOR = Color(0xfff3edf7)
     val NAVBAR_TEXT_COLOR = Color(0xff6750a4)
     val NAVBAR_SELECTED_COLOR = Color(0xffe8def8)
@@ -33,7 +36,9 @@ fun BottomNavBar(modifier: Modifier = Modifier) {
     Scaffold(
         modifier = modifier,
         bottomBar = {
-            NavigationBar(windowInsets = NavigationBarDefaults.windowInsets, containerColor = NAVBAR_BACKGROUND_COLOR
+            NavigationBar(
+                windowInsets = NavigationBarDefaults.windowInsets,
+                containerColor = NAVBAR_BACKGROUND_COLOR
             ) {
                 Destination.entries.forEachIndexed { index, destination ->
                     NavigationBarItem(
@@ -62,8 +67,11 @@ fun BottomNavBar(modifier: Modifier = Modifier) {
                 }
             }
         }
-    ) {
-            contentPadding ->
-        AppNavHost(navController, startDestination, modifier=Modifier.padding(contentPadding))
+    ) { contentPadding ->
+        AppNavHost(
+            navController,
+            startDestination,
+            modifier = Modifier.padding(contentPadding)
+        )
     }
 }

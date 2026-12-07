@@ -1,4 +1,4 @@
-package com.example.triptrack.app_ui.screens.components
+package com.example.triptrack.app_ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement

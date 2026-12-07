@@ -20,8 +20,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CardDefaults
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.height
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import com.example.triptrack.app_ui.screens.components.theme.Purple40
+
 @Composable
-fun HomeScreen(modifier: Modifier = Modifier) {
+fun HomeScreen(modifier: Modifier = Modifier,
+               onGoToTrip: (String) -> Unit) {
     var selectedScreen by remember { mutableIntStateOf(0) }
     Column() {
         SpotlightScreenChoice(
@@ -29,14 +34,15 @@ fun HomeScreen(modifier: Modifier = Modifier) {
             onSelectScreen = { selectedScreen = it })
 
         when (selectedScreen) {
-            0 -> TripSpotlightFeed(modifier.fillMaxSize())
+            0 -> TripSpotlightFeed(modifier.fillMaxSize(), onGoToTrip)
             1 -> FriendsTripsFeed(modifier.fillMaxSize())
         }
     }
 }
 
 @Composable
-fun TripSpotlightFeed(modifier: Modifier) {
+fun TripSpotlightFeed(modifier: Modifier,
+                      onGoToTrip: (String) -> Unit) {
     val sampleTrips= listOf("Philadelphia Trip")
     val sampleTripPics = listOf("https://media.istockphoto.com/id/2152776145/photo/philadelphia-busy-downtown-traffic.jpg?s=612x612&w=0&k=20&c=K4wBHkwQKZ5iV9H3I5hW0EhNyoNO1h1srBLWvhHVgLg=")
 
@@ -63,7 +69,20 @@ fun TripSpotlightFeed(modifier: Modifier) {
                     contentDescription = "Pic of Philly",
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(180.dp))
+                        .height(180.dp)
+                )
+
+                Button(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = {
+                        onGoToTrip("Philadelphia Trip")
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Purple40
+                    )
+                ) {
+                    Text("View Trip")
+                }
             }
         }
     }

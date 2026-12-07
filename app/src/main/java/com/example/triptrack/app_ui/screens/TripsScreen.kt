@@ -93,12 +93,13 @@ private val savedTrips = listOf(
 )
 
 @Composable
-fun TripsScreen(onBack: (() -> Unit)? = null) {
+fun TripsScreen(onBack: (() -> Unit)? = null,
+                tripName: String? = null) {
 
     var search by remember { mutableStateOf("") }
     var selectedFilter by remember { mutableStateOf("All") }
     var selectedTrip by remember {
-        mutableStateOf<SavedTrip?>(null)
+        mutableStateOf( savedTrips.find { it.name == tripName})
     }
     var showGallery by remember { mutableStateOf(false) }
 

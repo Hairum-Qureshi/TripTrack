@@ -1,5 +1,6 @@
 package com.example.triptrack.app_ui.screens
 
+import android.net.Uri
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -161,7 +162,7 @@ fun StartNewTrip(
 
         Button(
             onClick = {
-                navController.navigate("tracking_mode")
+                navController.navigate("tracking_mode/${Uri.encode(tripName.text as String?)}")
             },
             enabled = tripName.text.isNotBlank() &&
                     (!hasTripLength ||

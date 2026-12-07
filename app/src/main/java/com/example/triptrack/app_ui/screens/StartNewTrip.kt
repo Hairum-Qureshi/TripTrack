@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
 import com.example.triptrack.app_ui.screens.components.ScreenHeader
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -23,7 +24,7 @@ import java.util.TimeZone
 
 @Composable
 fun StartNewTrip(
-    onBack: () -> Unit = {}
+    navController: NavController,
 ) {
     val tripName = rememberTextFieldState()
     val dateRangePickerState = rememberDateRangePickerState()
@@ -47,7 +48,7 @@ fun StartNewTrip(
         verticalArrangement = Arrangement.spacedBy(28.dp)
     ) {
 
-        ScreenHeader("Start a New Trip:", onBack)
+        ScreenHeader("Start a New Trip:", navController)
 
         Column(
             verticalArrangement = Arrangement.spacedBy(16.dp)

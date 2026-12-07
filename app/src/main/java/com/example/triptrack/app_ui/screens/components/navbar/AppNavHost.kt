@@ -10,6 +10,7 @@ import com.example.triptrack.app_ui.screens.HomeScreen
 import com.example.triptrack.app_ui.screens.MapScreen
 import com.example.triptrack.app_ui.screens.SettingsScreen
 import com.example.triptrack.app_ui.screens.StartNewTrip
+import com.example.triptrack.app_ui.screens.TrackingMode
 import com.example.triptrack.app_ui.screens.TripsScreen
 import com.example.triptrack.app_ui.screens.components.ProfileScreen
 import com.example.triptrack.enums.Destination
@@ -27,6 +28,9 @@ fun AppNavHost(
     ) {
         composable("start_new_trip") {
             StartNewTrip(navController)
+        }
+        composable("tracking_mode") {
+            TrackingMode()
         }
         Destination.entries.forEach { destination ->
             composable(destination.route) {

@@ -13,12 +13,10 @@ import androidx.compose.runtime.mutableIntStateOf
 import com.example.triptrack.app_ui.screens.components.SpotlightScreenChoice
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ElevatedCard
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.CardDefaults
 import androidx.compose.ui.text.style.TextAlign
 
 @Composable
@@ -38,11 +36,26 @@ fun HomeScreen(modifier: Modifier = Modifier) {
 
 @Composable
 fun TripSpotlightFeed(modifier: Modifier) {
-    ElevatedCard(modifier = Modifier.fillMaxWidth()) {
-        Text(text = "Test Card",
-            modifier = Modifier
-                .padding(16.dp),
-            textAlign = TextAlign.Center)
+    val sampleTrips= listOf("Philadelphia Trip", "New York Trip", "Boston!!",
+        "2026 Beach Trip", "More Tests", "Greece", "Alexandria, VA")
+
+    sampleTrips.forEachIndexed { index, tripName ->
+        ElevatedCard(
+            elevation = CardDefaults.cardElevation(
+                defaultElevation = 6.dp
+            ),
+            modifier = Modifier.fillMaxWidth()
+                .padding(8.dp)
+        ) {
+            Box() {
+                Text(
+                    text = tripName,
+                    modifier = Modifier
+                        .padding(16.dp),
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
     }
 }
 

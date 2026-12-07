@@ -13,12 +13,13 @@ import androidx.compose.runtime.mutableIntStateOf
 import com.example.triptrack.app_ui.screens.components.SpotlightScreenChoice
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import coil3.compose.AsyncImage
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CardDefaults
 import androidx.compose.ui.text.style.TextAlign
-
+import androidx.compose.foundation.layout.height
 @Composable
 fun HomeScreen(modifier: Modifier = Modifier) {
     var selectedScreen by remember { mutableIntStateOf(0) }
@@ -36,8 +37,11 @@ fun HomeScreen(modifier: Modifier = Modifier) {
 
 @Composable
 fun TripSpotlightFeed(modifier: Modifier) {
-    val sampleTrips= listOf("Philadelphia Trip", "New York Trip", "Boston!!",
-        "2026 Beach Trip", "More Tests", "Greece", "Alexandria, VA")
+    val sampleTrips= listOf("Philadelphia Trip")
+    val sampleTripPics = listOf("https://media.istockphoto.com/id/2152776145/photo/philadelphia-busy-downtown-traffic.jpg?s=612x612&w=0&k=20&c=K4wBHkwQKZ5iV9H3I5hW0EhNyoNO1h1srBLWvhHVgLg=")
+
+    //, "New York Trip", "Boston!!",
+    // "2026 Beach Trip", "More Tests", "Greece", "Alexandria, VA"
 
     sampleTrips.forEachIndexed { index, tripName ->
         ElevatedCard(
@@ -47,13 +51,19 @@ fun TripSpotlightFeed(modifier: Modifier) {
             modifier = Modifier.fillMaxWidth()
                 .padding(8.dp)
         ) {
-            Box() {
+            Column() {
                 Text(
                     text = tripName,
                     modifier = Modifier
                         .padding(16.dp),
                     textAlign = TextAlign.Center
                 )
+
+                AsyncImage(model = sampleTripPics[index],
+                    contentDescription = "Pic of Philly",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(180.dp))
             }
         }
     }

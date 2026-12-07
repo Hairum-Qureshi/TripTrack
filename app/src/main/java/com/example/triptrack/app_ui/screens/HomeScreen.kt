@@ -3,12 +3,15 @@ package com.example.triptrack.app_ui.screens
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -36,16 +39,53 @@ fun HomeScreen(
             }
         )
 
-        when (selectedScreen) {
-            0 -> TripSpotlightFeed(
-                modifier = Modifier.fillMaxSize(),
-                onGoToTrip = {
-                    navController.navigate("start_new_trip")
-                }
+        Box(
+            modifier = Modifier.weight(1f)
+        ) {
+            when (selectedScreen) {
+                0 -> TripSpotlightFeed(
+                    modifier = Modifier.fillMaxSize(),
+                    onGoToTrip = {
+                        navController.navigate("start_new_trip")
+                    }
+                )
+
+                1 -> FriendsTripsFeed(
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+        }
+
+        // Start New Trip button
+        ElevatedButton(
+            onClick = {
+                navController.navigate("start_new_trip")
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp, vertical = 8.dp)
+                .height(48.dp),
+            shape = RoundedCornerShape(50),
+            colors = ButtonDefaults.elevatedButtonColors(
+                containerColor = Color(0xFFE8DEF8),
+                contentColor = Color(0xFF4F378B)
+            ),
+            elevation = ButtonDefaults.elevatedButtonElevation(
+                defaultElevation = 4.dp
+            )
+        ) {
+            Icon(
+                imageVector = Icons.Default.Add,
+                contentDescription = null,
+                modifier = Modifier.size(28.dp)
             )
 
-            1 -> FriendsTripsFeed(
-                modifier = Modifier.fillMaxSize()
+            Spacer(modifier = Modifier.width(8.dp))
+
+            Text(
+                text = "Start New Trip",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold
             )
         }
     }

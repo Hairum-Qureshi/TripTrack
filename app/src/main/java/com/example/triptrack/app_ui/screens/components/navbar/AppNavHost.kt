@@ -4,8 +4,10 @@ package com.example.triptrack.app_ui.screens.components.navbar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import com.example.triptrack.app_ui.screens.HomeScreen
 import com.example.triptrack.app_ui.screens.MapScreen
 import com.example.triptrack.app_ui.screens.SettingsScreen
@@ -29,8 +31,22 @@ fun AppNavHost(
         composable("start_new_trip") {
             StartNewTrip(navController)
         }
-        composable("tracking_mode") {
-            TrackingMode(navController)
+        composable(
+            route = "tracking_mode/{tripName}",
+            arguments = listOf(
+                navArgument("tripName") {
+                    type = NavType.StringType
+                }
+            )
+        ) { backStackEntry ->
+
+            val tripName = backStackEntry.arguments
+                ?.getString("tripName") ?: ""
+
+            TrackingMode(
+                navController = navController,
+                tripName = tripName
+            )
         }
         Destination.entries.forEach { destination ->
             composable(destination.route) {

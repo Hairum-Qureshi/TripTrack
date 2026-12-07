@@ -10,11 +10,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.example.triptrack.app_ui.screens.HomeScreen
 import com.example.triptrack.app_ui.screens.MapScreen
+import com.example.triptrack.app_ui.screens.ProfileScreen
 import com.example.triptrack.app_ui.screens.SettingsScreen
 import com.example.triptrack.app_ui.screens.StartNewTrip
 import com.example.triptrack.app_ui.screens.TrackingMode
 import com.example.triptrack.app_ui.screens.TripsScreen
-import com.example.triptrack.app_ui.screens.components.ProfileScreen
 import com.example.triptrack.enums.Destination
 
 @Composable

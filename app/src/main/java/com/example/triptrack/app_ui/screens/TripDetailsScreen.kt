@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
@@ -24,6 +26,10 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -35,7 +41,35 @@ import androidx.compose.ui.unit.sp
 val ICON_PURPLE = Color(0xff6750a4)
 
 @Composable
-fun TripDetailsScreen(modifier: Modifier = Modifier) {
+fun TripDetailsScreen(
+    modifier: Modifier = Modifier,
+    onBack: () -> Unit = {},
+    onEditTrip: () -> Unit = {}
+) {
+    var showDeleteDialog by remember { mutableStateOf(false) }
+
+    if (showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            title = { Text("Delete Trip") },
+            text = { Text("Are you sure you want to delete this trip?") },
+            confirmButton = {
+                TextButton(
+                    onClick = { showDeleteDialog = false }
+                ) {
+                    Text("Delete", color = Color.Red)
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showDeleteDialog = false }
+                ) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -50,7 +84,7 @@ fun TripDetailsScreen(modifier: Modifier = Modifier) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(
-                onClick = { /* TODO: Navigate back */ },
+                onClick = onBack,
                 modifier = Modifier.size(40.dp)
             ) {
                 Icon(
@@ -114,7 +148,7 @@ fun TripDetailsScreen(modifier: Modifier = Modifier) {
         Column( // button one
             modifier = Modifier
                 .fillMaxWidth().background(color = ICON_PURPLE, shape = RoundedCornerShape(20.dp))
-                .clickable { /* TODO: Send to edit page */ }
+                .clickable { onEditTrip() }
                 .padding(vertical = 12.dp, horizontal = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -163,7 +197,7 @@ fun TripDetailsScreen(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .fillMaxWidth()
                 .background(color = Color.Red, shape = RoundedCornerShape(20.dp))
-                .clickable { /* TODO: Delete Trip + popup */ }
+                .clickable { showDeleteDialog = true }
                 .padding(vertical = 12.dp, horizontal = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {

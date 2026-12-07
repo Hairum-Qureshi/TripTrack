@@ -64,6 +64,6 @@ fun BottomNavBar(modifier: Modifier = Modifier) {
         }
     ) {
             contentPadding ->
-        AppNavHost(navController, startDestination, modifier = Modifier.padding(contentPadding))
+        AppNavHost(navController, startDestination, modifier=Modifier.padding(contentPadding))
     }
 }

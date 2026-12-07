@@ -43,11 +43,14 @@ fun HomeScreen(modifier: Modifier = Modifier,
 @Composable
 fun TripSpotlightFeed(modifier: Modifier,
                       onGoToTrip: (String) -> Unit) {
-    val sampleTrips= listOf("Philadelphia Trip")
-    val sampleTripPics = listOf("https://media.istockphoto.com/id/2152776145/photo/philadelphia-busy-downtown-traffic.jpg?s=612x612&w=0&k=20&c=K4wBHkwQKZ5iV9H3I5hW0EhNyoNO1h1srBLWvhHVgLg=")
-
-    //, "New York Trip", "Boston!!",
-    // "2026 Beach Trip", "More Tests", "Greece", "Alexandria, VA"
+    val sampleTrips= listOf("Philadelphia Trip", "New York Trip", "Washington DC", "Baltimore", "Boston")
+    val sampleTripPics = listOf("https://media.istockphoto.com/id/2152776145/photo/philadelphia-busy-downtown-traffic.jpg?s=612x612&w=0&k=20&c=K4wBHkwQKZ5iV9H3I5hW0EhNyoNO1h1srBLWvhHVgLg=",
+        "https://images.pexels.com/photos/34103736/pexels-photo-34103736/free-photo-of-busy-street-view-in-midtown-manhattan-nyc.jpeg",
+        "https://www.simplyawesometrips.com/wp-content/uploads/2024/12/US-Botanic-Garden-Capitol-Washington-DC.jpg",
+        "https://thumbs.dreamstime.com/b/baltimore-street-scene-high-rise-buildings-modern-towers-red-brick-facades-city-geometry-heart-downtown-392457602.jpg",
+        "https://thumbs.dreamstime.com/b/boston-massachusetts-usa-october-view-street-downtown-city-boston-massachusetts-view-street-327492433.jpg"
+        )
+    val sampleContentDescriptions = listOf("Picture of Philly", "Picture of New York", "Picture of DC", "Picture of Baltimore", "Picture of Boston")
 
     sampleTrips.forEachIndexed { index, tripName ->
         ElevatedCard(
@@ -66,7 +69,7 @@ fun TripSpotlightFeed(modifier: Modifier,
                 )
 
                 AsyncImage(model = sampleTripPics[index],
-                    contentDescription = "Pic of Philly",
+                    contentDescription = sampleContentDescriptions[index],
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(180.dp)
@@ -75,7 +78,7 @@ fun TripSpotlightFeed(modifier: Modifier,
                 Button(
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {
-                        onGoToTrip("Philadelphia Trip")
+                        onGoToTrip(sampleTrips[index])
                     },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Purple40

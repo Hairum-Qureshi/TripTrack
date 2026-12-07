@@ -37,7 +37,9 @@ fun AppNavHost(
         }
 
         composable("location_details/{locationName}") { backStackEntry ->
-            LocationDetailsScreen()
+            LocationDetailsScreen(
+                onBack = { navController.popBackStack() }
+            )
         }
 
         composable("tracking_mode/{tripName}") { backStackEntry ->
@@ -54,7 +56,11 @@ fun AppNavHost(
                 when (destination) {
                     Destination.HOME -> HomeScreen(navController = navController)
                     Destination.MAP -> MapScreen()
-                    Destination.TRIPS -> TripsScreen()
+                    Destination.TRIPS -> TripsScreen(
+                        onLocationClick = { locationName ->
+                            navController.navigate("location_details/$locationName")
+                        }
+                    )
                     Destination.SETTINGS -> SettingsScreen()
                     Destination.PROFILE -> ProfileScreen()
                 }

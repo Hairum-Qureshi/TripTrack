@@ -38,7 +38,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun LocationDetailsScreen(modifier: Modifier = Modifier) {
+fun LocationDetailsScreen(
+    modifier: Modifier = Modifier,
+    onBack: () -> Unit = {}
+) {
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -53,7 +56,7 @@ fun LocationDetailsScreen(modifier: Modifier = Modifier) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(
-                onClick = { /* TODO: Navigate back */ },
+                onClick = onBack,
                 modifier = Modifier.size(40.dp)
             ) {
                 Icon(

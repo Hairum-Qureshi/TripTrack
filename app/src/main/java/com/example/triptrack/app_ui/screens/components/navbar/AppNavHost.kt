@@ -1,3 +1,4 @@
+
 package com.example.triptrack.app_ui.screens.components.navbar
 
 import androidx.compose.runtime.Composable
@@ -21,7 +22,8 @@ fun AppNavHost(
 ) {
     NavHost(
         navController,
-        startDestination = startDestination.route
+        startDestination = startDestination.route,
+        modifier = modifier
     ) {
         composable("start_new_trip") {
             StartNewTrip()

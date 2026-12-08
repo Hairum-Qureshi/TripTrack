@@ -92,16 +92,13 @@ fun AppNavHost(
         Destination.entries.forEach { destination ->
             composable(destination.route) {
                 when (destination) {
-                    Destination.HOME -> HomeScreen(navController = navController)
-                    Destination.MAP -> MapScreen()
+                    Destination.HOME -> HomeScreen(modifier, navController)
+                    Destination.MAP -> MapScreen(modifier, navController)
                     Destination.TRIPS -> TripsScreen(
                         onLocationClick = { locationName ->
                             navController.navigate("location_details/$locationName")
                         }
                     )
-                    Destination.HOME -> HomeScreen(modifier, navController)
-                    Destination.MAP -> MapScreen(modifier, navController = navController)
-                    Destination.TRIPS -> TripsScreen()
                     Destination.SETTINGS -> SettingsScreen()
                     Destination.PROFILE -> ProfileScreen()
                 }

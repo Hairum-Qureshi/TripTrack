@@ -113,14 +113,20 @@ fun TripsScreen(
 
     val selectedTrip = savedTrips.find { it.name == selectedTripName }
 
-    BackHandler(
-        enabled = selectedTrip != null
-    ) {
+    val handleBack = {
         if (showGallery) {
             showGallery = false
+        } else if (tripName != null && onBack != null) {
+            onBack()
         } else {
             selectedTripName = null
         }
+    }
+
+    BackHandler(
+        enabled = selectedTrip != null || (tripName != null && onBack != null)
+    ) {
+        handleBack()
     }
 
     val trip = selectedTrip
@@ -134,7 +140,7 @@ fun TripsScreen(
         } else {
             SavedTripDetails(
                 trip = trip,
-                onBack = { selectedTripName = null },
+                onBack = handleBack,
                 onGallery = { showGallery = true },
                 onLocationClick = onLocationClick
             )

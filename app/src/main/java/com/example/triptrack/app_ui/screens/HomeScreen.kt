@@ -1,5 +1,6 @@
 package com.example.triptrack.app_ui.screens
 
+import android.net.Uri
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -45,8 +46,8 @@ fun HomeScreen(
             when (selectedScreen) {
                 0 -> TripSpotlightFeed(
                     modifier = Modifier.fillMaxSize(),
-                    onGoToTrip = {
-                        navController.navigate("trip_details/doesntmatter")
+                    onGoToTrip = { tripName ->
+                        navController.navigate("trip_details/${Uri.encode(tripName)}")
                     }
                 )
 

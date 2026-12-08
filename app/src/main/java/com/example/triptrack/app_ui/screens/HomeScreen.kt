@@ -14,6 +14,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -35,27 +36,38 @@ fun HomeScreen(
     var selectedScreen by remember { mutableIntStateOf(0) }
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 15.dp)
+        modifier = Modifier.fillMaxSize()
     ) {
         Spacer(modifier = Modifier.height(12.dp))
 
         // Spotlight Section Choice
-        SpotlightScreenChoice(
-            selectedScreen = selectedScreen,
-            onSelectScreen = {
-                selectedScreen = it
-            }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 15.dp)
+        ) {
+            SpotlightScreenChoice(
+                selectedScreen = selectedScreen,
+                onSelectScreen = {
+                    selectedScreen = it
+                }
+            )
+        }
+
+        // Edge-to-edge shadow divider
+        HorizontalDivider(
+            modifier = Modifier
+                .fillMaxWidth()
+                .shadow(elevation = 4.dp),
+            color = Color.Transparent
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Spotlight Feed Content (stretches flush to bottom edge)
+        // Spotlight Feed Content
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
+                .padding(horizontal = 15.dp)
         ) {
             when (selectedScreen) {
                 0 -> TripSpotlightFeed(
@@ -70,13 +82,14 @@ fun HomeScreen(
                 )
             }
         }
+
         Card(
             onClick = {
                 navController.navigate("start_new_trip")
             },
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = 15.dp, vertical = 12.dp),
             shape = RoundedCornerShape(20.dp),
             colors = CardDefaults.cardColors(
                 containerColor = brandPurple

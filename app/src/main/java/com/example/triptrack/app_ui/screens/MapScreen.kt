@@ -16,6 +16,7 @@ import com.example.triptrack.app_ui.screens.components.InteractiveGlobe
 import com.example.triptrack.app_ui.screens.components.TravelStat
 import androidx.compose.runtime.*
 import androidx.navigation.NavController
+import androidx.activity.compose.BackHandler
 import com.example.triptrack.app_ui.screens.components.TravelMapOverlay
 @Composable
 fun MapScreen(modifier: Modifier = Modifier, navController: NavController
@@ -23,6 +24,10 @@ fun MapScreen(modifier: Modifier = Modifier, navController: NavController
 
     var selectedLocation by remember {
         mutableStateOf<String?>(null)
+    }
+
+    BackHandler(enabled = selectedLocation != null) {
+        selectedLocation = null
     }
 
     val locationToTrip = mapOf(

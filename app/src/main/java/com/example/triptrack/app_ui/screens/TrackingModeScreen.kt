@@ -1,5 +1,6 @@
 package com.example.triptrack.app_ui.screens
 
+import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -128,14 +129,20 @@ fun TrackingMode(
                 number = 1,
                 time = "10:20am",
                 location = "Independence Hall",
-                duration = 40
+                duration = 40,
+                onClick = {
+                    navController.navigate("location_details/${Uri.encode("Independence Hall")}")
+                }
             )
 
             TripStop(
                 number = 2,
                 time = "12:30pm",
                 location = "Museum of Art",
-                duration = 160
+                duration = 160,
+                onClick = {
+                    navController.navigate("location_details/${Uri.encode("Museum of Art")}")
+                }
             )
 
             WaitingForStop()

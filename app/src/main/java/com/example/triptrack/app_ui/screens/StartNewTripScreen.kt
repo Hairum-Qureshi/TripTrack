@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircle
@@ -13,7 +14,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -27,6 +31,9 @@ import java.util.TimeZone
 fun StartNewTrip(
     navController: NavController,
 ) {
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+
     val tripName = rememberTextFieldState()
     val dateRangePickerState = rememberDateRangePickerState()
 
@@ -76,6 +83,11 @@ fun StartNewTrip(
                     unfocusedBorderColor = darkPurple,
                     cursorColor = purple
                 ),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                onKeyboardAction = {
+                    keyboardController?.hide()
+                    focusManager.clearFocus()
+                },
                 modifier = Modifier.fillMaxWidth()
             )
         }
@@ -162,6 +174,8 @@ fun StartNewTrip(
 
         Button(
             onClick = {
+                keyboardController?.hide()
+                focusManager.clearFocus()
                 navController.navigate("tracking_mode/${Uri.encode(tripName.text as String?)}")
             },
             enabled = tripName.text.isNotBlank() &&

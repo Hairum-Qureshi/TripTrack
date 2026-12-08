@@ -22,7 +22,7 @@ fun SpotlightScreenChoice(
     modifier: Modifier = Modifier) {
     var selectedIndex by remember { mutableIntStateOf(0) }
     val options = listOf("Trip Spotlight", "Friend's Trips")
-    SingleChoiceSegmentedButtonRow(modifier.fillMaxWidth().padding(vertical = 30.dp)) {
+    SingleChoiceSegmentedButtonRow(modifier.fillMaxWidth().padding(vertical = 4.dp)) {
             SegmentedButton(
                 selected = selectedScreen == 0,
                 onClick = { onSelectScreen(0) },

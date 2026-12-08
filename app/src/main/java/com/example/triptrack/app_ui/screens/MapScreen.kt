@@ -19,7 +19,7 @@ import androidx.navigation.NavController
 import androidx.activity.compose.BackHandler
 import com.example.triptrack.app_ui.screens.components.TravelMapOverlay
 @Composable
-fun MapScreen(modifier: Modifier = Modifier, navController: NavController
+fun MapScreen(navController: NavController
 ) {
 
     var selectedLocation by remember {
@@ -39,7 +39,7 @@ fun MapScreen(modifier: Modifier = Modifier, navController: NavController
     )
 
     Box(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
             .background(Color.White)
     ) {

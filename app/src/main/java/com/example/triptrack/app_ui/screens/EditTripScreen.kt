@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -30,7 +32,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -39,6 +44,9 @@ fun EditTripScreen(
     modifier: Modifier = Modifier,
     onBack: () -> Unit = {}
 ) {
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+
     var tripName by remember { mutableStateOf("Philly Trip") }
     var location by remember { mutableStateOf("Philadelphia, PA") }
     var date by remember { mutableStateOf("November 10th, 2026") }
@@ -113,7 +121,14 @@ fun EditTripScreen(
                         focusedBorderColor = Color.LightGray,
                         unfocusedBorderColor = Color.LightGray
                     ),
-                    singleLine = true
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
+                            keyboardController?.hide()
+                            focusManager.clearFocus()
+                        }
+                    )
                 )
             }
 
@@ -133,7 +148,14 @@ fun EditTripScreen(
                         focusedBorderColor = Color.LightGray,
                         unfocusedBorderColor = Color.LightGray
                     ),
-                    singleLine = true
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
+                            keyboardController?.hide()
+                            focusManager.clearFocus()
+                        }
+                    )
                 )
             }
 
@@ -153,7 +175,14 @@ fun EditTripScreen(
                         focusedBorderColor = Color.LightGray,
                         unfocusedBorderColor = Color.LightGray
                     ),
-                    singleLine = true
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
+                            keyboardController?.hide()
+                            focusManager.clearFocus()
+                        }
+                    )
                 )
             }
 
@@ -164,7 +193,11 @@ fun EditTripScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(color = ICON_PURPLE, shape = RoundedCornerShape(12.dp))
-                    .clickable { onBack() }
+                    .clickable {
+                        keyboardController?.hide()
+                        focusManager.clearFocus()
+                        onBack()
+                    }
                     .padding(vertical = 14.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -181,7 +214,11 @@ fun EditTripScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(color = Color.Red, shape = RoundedCornerShape(12.dp))
-                    .clickable { onBack() }
+                    .clickable {
+                        keyboardController?.hide()
+                        focusManager.clearFocus()
+                        onBack()
+                    }
                     .padding(vertical = 14.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {

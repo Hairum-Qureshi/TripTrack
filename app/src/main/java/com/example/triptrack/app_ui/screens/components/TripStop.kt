@@ -14,6 +14,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+import androidx.compose.foundation.clickable
+
 @Composable
 fun TripStop(
     number: Int,
@@ -27,7 +29,8 @@ fun TripStop(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(IntrinsicSize.Min),
+            .height(IntrinsicSize.Min)
+            .clickable { onClick() },
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         // Timeline indicator

@@ -1,6 +1,11 @@
 package com.example.triptrack.app_ui.screens
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.util.Log
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -14,12 +19,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import androidx.navigation.NavController
 import com.example.triptrack.app_ui.screens.components.ScreenHeader
 import java.text.SimpleDateFormat
@@ -31,10 +38,22 @@ import java.util.TimeZone
 fun StartNewTrip(
     navController: NavController,
 ) {
+    val context = LocalContext.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
 
     val tripName = rememberTextFieldState()
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        val fineGranted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] ?: false
+        val coarseGranted = permissions[Manifest.permission.ACCESS_COARSE_LOCATION] ?: false
+
+        Log.d("TripTrackLocation", "Location permission result -> Fine: $fineGranted, Coarse: $coarseGranted")
+
+        navController.navigate("tracking_mode/${Uri.encode(tripName.text as String?)}")
+    }
     val dateRangePickerState = rememberDateRangePickerState()
 
     var showDatePicker by remember { mutableStateOf(false) }
@@ -176,7 +195,29 @@ fun StartNewTrip(
             onClick = {
                 keyboardController?.hide()
                 focusManager.clearFocus()
-                navController.navigate("tracking_mode/${Uri.encode(tripName.text as String?)}")
+
+                val finePermission = ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.ACCESS_FINE_LOCATION
+                ) == PackageManager.PERMISSION_GRANTED
+
+                val coarsePermission = ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                ) == PackageManager.PERMISSION_GRANTED
+
+                if (finePermission || coarsePermission) {
+                    Log.d("TripTrackLocation", "Permissions already granted. Fine: $finePermission, Coarse: $coarsePermission")
+                    navController.navigate("tracking_mode/${Uri.encode(tripName.text as String?)}")
+                } else {
+                    Log.d("TripTrackLocation", "Requesting location permissions from user...")
+                    permissionLauncher.launch(
+                        arrayOf(
+                            Manifest.permission.ACCESS_FINE_LOCATION,
+                            Manifest.permission.ACCESS_COARSE_LOCATION
+                        )
+                    )
+                }
             },
             enabled = tripName.text.isNotBlank() &&
                     (!hasTripLength ||

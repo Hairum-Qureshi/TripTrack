@@ -36,7 +36,7 @@ fun TrackingMode(
         mutableStateOf(false)
     }
 
-    val recordedTime = Timer()
+    val recordedTime = Timer(isPaused = showEndTrip)
 
     val recordedLocations = listOf(
         "Independence Hall",

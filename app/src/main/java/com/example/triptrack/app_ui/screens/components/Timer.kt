@@ -11,17 +11,18 @@ import kotlinx.coroutines.delay
 import java.util.Locale
 
 @Composable
-fun Timer(): String {
-    val startTime = remember { SystemClock.elapsedRealtime() }
-
+fun Timer(isPaused: Boolean = false): String {
     var elapsedSeconds by remember { mutableStateOf(0L) }
 
-    LaunchedEffect(Unit) {
-        while (true) {
-            elapsedSeconds =
-                (SystemClock.elapsedRealtime() - startTime) / 1000
+    LaunchedEffect(isPaused) {
+        if (!isPaused) {
+            val startTime = SystemClock.elapsedRealtime() - (elapsedSeconds * 1000)
+            while (true) {
+                elapsedSeconds =
+                    (SystemClock.elapsedRealtime() - startTime) / 1000
 
-            delay(1000)
+                delay(1000)
+            }
         }
     }
 
@@ -37,5 +38,5 @@ fun Timer(): String {
         seconds
     )
 
-    return formattedTime;
+    return formattedTime
 }

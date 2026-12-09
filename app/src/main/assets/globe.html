@@ -147,13 +147,17 @@
                 marker.style.cursor = "pointer";
                 marker.style.pointerEvents = "auto";
 
-                marker.onclick = (event) => {
+                const handleSelect = (event) => {
                     event.stopPropagation();
+                    event.preventDefault();
 
-                    if (window.Android) {
+                    if (window.Android && typeof window.Android.selectLocation === 'function') {
                         window.Android.selectLocation(place.name);
                     }
                 };
+
+                marker.onclick = handleSelect;
+                marker.ontouchend = handleSelect;
 
                 return marker;
             });
@@ -179,32 +183,60 @@
         controls.minDistance = 105;
         controls.maxDistance = 600;
 
+        let currentAnimId = null;
+        let accumulatedAlt = null;
+
+        function smoothZoomTo(targetAlt) {
+            const current = globe.pointOfView();
+            const startAlt = current.altitude;
+            const startTime = performance.now();
+            const duration = 200;
+
+            if (currentAnimId) {
+                cancelAnimationFrame(currentAnimId);
+            }
+
+            function animate(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(1, elapsed / duration);
+                const ease = 1 - Math.pow(1 - progress, 3);
+                const alt = startAlt + (targetAlt - startAlt) * ease;
+
+                const pov = globe.pointOfView();
+                globe.pointOfView({
+                    lat: pov.lat,
+                    lng: pov.lng,
+                    altitude: alt
+                });
+
+                if (progress < 1) {
+                    currentAnimId = requestAnimationFrame(animate);
+                } else {
+                    currentAnimId = null;
+                }
+            }
+
+            currentAnimId = requestAnimationFrame(animate);
+        }
+
         // Zoom in
         function zoomIn() {
-            const current = globe.pointOfView();
-
-            globe.pointOfView({
-                lat: current.lat,
-                lng: current.lng,
-                altitude: Math.max(
-                    0.05,
-                    current.altitude * 0.65
-                )
-            }, 300);
+            const pov = globe.pointOfView();
+            if (accumulatedAlt === null || Math.abs(accumulatedAlt - pov.altitude) > 0.5) {
+                accumulatedAlt = pov.altitude;
+            }
+            accumulatedAlt = Math.max(0.05, accumulatedAlt * 0.8);
+            smoothZoomTo(accumulatedAlt);
         }
 
         // Zoom out
         function zoomOut() {
-            const current = globe.pointOfView();
-
-            globe.pointOfView({
-                lat: current.lat,
-                lng: current.lng,
-                altitude: Math.min(
-                    5,
-                    current.altitude * 1.5
-                )
-            }, 300);
+            const pov = globe.pointOfView();
+            if (accumulatedAlt === null || Math.abs(accumulatedAlt - pov.altitude) > 0.5) {
+                accumulatedAlt = pov.altitude;
+            }
+            accumulatedAlt = Math.min(5, accumulatedAlt * 1.25);
+            smoothZoomTo(accumulatedAlt);
         }
 
         // Handle screen resizing

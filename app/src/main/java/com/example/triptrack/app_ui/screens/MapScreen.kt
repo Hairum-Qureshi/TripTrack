@@ -38,6 +38,14 @@ fun MapScreen(navController: NavController
         "Washington, D.C., United States" to "Washington DC Trip"
     )
 
+    val locationToImageUrl = mapOf(
+        "Philadelphia, PA, United States" to "https://media.istockphoto.com/id/2152776145/photo/philadelphia-busy-downtown-traffic.jpg?s=612x612&w=0&k=20&c=K4wBHkwQKZ5iV9H3I5hW0EhNyoNO1h1srBLWvhHVgLg=",
+        "Boston, MA, United States" to "https://thumbs.dreamstime.com/b/boston-massachusetts-usa-october-view-street-downtown-city-boston-massachusetts-view-street-327492433.jpg",
+        "New York, NY, United States" to "https://images.pexels.com/photos/34103736/pexels-photo-34103736/free-photo-of-busy-street-view-in-midtown-manhattan-nyc.jpeg",
+        "Baltimore, MD, United States" to "https://thumbs.dreamstime.com/b/baltimore-street-scene-high-rise-buildings-modern-towers-red-brick-facades-city-geometry-heart-downtown-392457602.jpg",
+        "Washington, D.C., United States" to "https://www.simplyawesometrips.com/wp-content/uploads/2024/12/US-Botanic-Garden-Capitol-Washington-DC.jpg"
+    )
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -103,8 +111,11 @@ fun MapScreen(navController: NavController
         }
 
         selectedLocation?.let { location ->
+            val imageUrl = locationToImageUrl[location] ?: ""
+
             TravelMapOverlay(
                 location = location,
+                imageUrl = imageUrl,
                 modifier = Modifier.align(
                     Alignment.BottomCenter
                 ),

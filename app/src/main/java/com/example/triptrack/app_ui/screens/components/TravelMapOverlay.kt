@@ -12,14 +12,18 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
 
 @Composable
 fun TravelMapOverlay(
     location: String,
+    imageUrl: String = "",
     onClose: () -> Unit,
     onViewTrip: () -> Unit,
     onDeleteTrip: () -> Unit,
@@ -108,22 +112,29 @@ fun TravelMapOverlay(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            // Temporary photo placeholder
+            // Trip photo image
             Box(
                 modifier = Modifier
                     .weight(1f)
                     .height(140.dp)
-                    .background(
-                        darkPurple,
-                        RoundedCornerShape(6.dp)
-                    ),
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(darkPurple),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = "Trip Photo",
-                    color = Color.White,
-                    fontSize = 14.sp
-                )
+                if (imageUrl.isNotBlank()) {
+                    AsyncImage(
+                        model = imageUrl,
+                        contentDescription = "Trip Photo for $location",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                } else {
+                    Text(
+                        text = "Trip Photo",
+                        color = Color.White,
+                        fontSize = 14.sp
+                    )
+                }
             }
 
             // Action buttons

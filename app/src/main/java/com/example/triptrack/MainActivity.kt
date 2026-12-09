@@ -14,6 +14,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
+        // Preload the interactive globe WebView immediately so it opens instantly on the map tab
+        GlobeWebViewHolder.getWebView(applicationContext) {}
+
         setContent {
             TripTrackTheme {
                 BottomNavBar(

@@ -1,45 +1,41 @@
 package com.example.triptrack.app_ui.screens.components
 
-import android.webkit.WebView
+import android.view.ViewGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
-import com.example.triptrack.GlobeBridge
+import com.example.triptrack.GlobeWebViewHolder
 
 @Composable
 fun InteractiveGlobe(
     modifier: Modifier = Modifier,
     onLocationSelected: (String) -> Unit
 ) {
-    val currentCallback by rememberUpdatedState(
-        onLocationSelected
-    )
+    val context = LocalContext.current
+    val currentCallback by rememberUpdatedState(onLocationSelected)
+
+    val webView = remember(context) {
+        GlobeWebViewHolder.getWebView(context) { location ->
+            currentCallback(location)
+        }
+    }
+
+    GlobeWebViewHolder.updateCallback { location ->
+        currentCallback(location)
+    }
 
     AndroidView(
         modifier = modifier,
-        factory = { context ->
-            WebView(context).apply {
-                settings.javaScriptEnabled = true
-
-                setBackgroundColor(
-                    android.graphics.Color.WHITE
-                )
-
-                addJavascriptInterface(
-                    GlobeBridge { location ->
-                        currentCallback(location)
-                    },
-                    "Android"
-                )
-
-                loadUrl("file:///android_asset/globe.html")
-            }
+        factory = {
+            (webView.parent as? ViewGroup)?.removeView(webView)
+            webView
         },
-        onRelease = { webView ->
-            webView.removeJavascriptInterface("Android")
-            webView.destroy()
+        update = { _ ->
+            // WebView is cached and persistent
         }
     )
 }

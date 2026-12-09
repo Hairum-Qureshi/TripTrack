@@ -18,7 +18,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.example.triptrack.app_ui.screens.components.PulsingCircle
+import com.example.triptrack.app_ui.screens.components.AnimatedWalkingPerson
 import com.example.triptrack.app_ui.screens.components.TripStop
 import com.example.triptrack.app_ui.screens.components.WaitingForStop
 import com.example.triptrack.app_ui.screens.components.Timer
@@ -90,9 +90,9 @@ fun TrackingMode(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            PulsingCircle(
+            AnimatedWalkingPerson(
                 color = Color.Red,
-                size = 25.dp
+                size = 28.dp
             )
 
             Text(

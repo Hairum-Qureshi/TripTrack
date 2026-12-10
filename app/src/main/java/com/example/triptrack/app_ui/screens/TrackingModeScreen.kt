@@ -19,7 +19,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -52,6 +54,28 @@ data class RecordedStopData(
     val duration: Int
 )
 
+private val RecordedStopsSaver = listSaver<SnapshotStateList<RecordedStopData>, List<Any>>(
+    save = { stateList ->
+        stateList.map { stop ->
+            listOf(stop.number, stop.time, stop.location, stop.duration)
+        }
+    },
+    restore = { savedList ->
+        val snapshotList = mutableStateListOf<RecordedStopData>()
+        savedList.forEach { item ->
+            snapshotList.add(
+                RecordedStopData(
+                    number = item[0] as Int,
+                    time = item[1] as String,
+                    location = item[2] as String,
+                    duration = item[3] as Int
+                )
+            )
+        }
+        snapshotList
+    }
+)
+
 private val coordsToStopNames = mapOf<Coords, String>(
     Coords(39.680696584813376, -75.75304218976858) to "Gore Hall",
     Coords(39.680625398838075, -75.75540970141428) to "Purnell Hall",
@@ -69,7 +93,7 @@ fun TrackingMode(
 
     val context = LocalContext.current
 
-    var showEndTrip by remember {
+    var showEndTrip by rememberSaveable {
         mutableStateOf(false)
     }
 
@@ -77,7 +101,7 @@ fun TrackingMode(
         mutableLongStateOf(SystemClock.elapsedRealtime())
     }
 
-    val recordedStops = remember {
+    val recordedStops = rememberSaveable(saver = RecordedStopsSaver) {
         mutableStateListOf<RecordedStopData>()
     }
 
@@ -86,11 +110,11 @@ fun TrackingMode(
         startTimeMillis = trackingStartTimeMillis
     )
 
-    var currentStopName by remember {
+    var currentStopName by rememberSaveable {
         mutableStateOf<String?>(null)
     }
 
-    var arrivalTime by remember {
+    var arrivalTime by rememberSaveable {
         mutableLongStateOf(0L)
     }
 
@@ -99,11 +123,11 @@ fun TrackingMode(
                 as LocationManager
     }
 
-    var latitude by remember {
+    var latitude by rememberSaveable {
         mutableDoubleStateOf(0.0)
     }
 
-    var longitude by remember {
+    var longitude by rememberSaveable {
         mutableDoubleStateOf(0.0)
     }
 

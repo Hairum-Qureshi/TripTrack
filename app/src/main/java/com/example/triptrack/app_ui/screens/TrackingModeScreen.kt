@@ -36,6 +36,10 @@ import com.example.triptrack.app_ui.screens.components.AnimatedWalkingPerson
 import com.example.triptrack.app_ui.screens.components.TripStop
 import com.example.triptrack.app_ui.screens.components.WaitingForStop
 import com.example.triptrack.app_ui.screens.components.Timer
+import com.example.triptrack.classes.SampleTrips
+import com.example.triptrack.classes.Trip
+import com.example.triptrack.classes.TripGPS
+import com.example.triptrack.classes.TripStop as ModelTripStop
 import com.example.triptrack.enums.Destination
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -158,12 +162,23 @@ fun TrackingMode(
         }
     }
 
+    val recordedGpsList = remember { mutableStateListOf<TripGPS>() }
+
     DisposableEffect(hasPermission, showEndTrip) {
 
         val listener = LocationListener { location ->
 
             latitude = location.latitude
             longitude = location.longitude
+
+            recordedGpsList.add(
+                TripGPS(
+                    data = recordedGpsList.size + 1,
+                    latitude = location.latitude,
+                    longitude = location.longitude,
+                    timestamp = location.time
+                )
+            )
 
             val currentTime = location.time
 
@@ -237,6 +252,45 @@ fun TrackingMode(
             recordedTime = recordedTime,
             visitingMinutes = recordedStops.sumOf { it.duration },
             onEndAndSave = {
+                val endTimestamp = System.currentTimeMillis()
+                val startTimestamp = if (trackingStartTimeMillis > 0) {
+                    System.currentTimeMillis() - (SystemClock.elapsedRealtime() - trackingStartTimeMillis)
+                } else {
+                    endTimestamp - (recordedStops.sumOf { it.duration } * 60 * 1000L)
+                }
+
+                val modelStops = recordedStops.map { stopData ->
+                    val stopStart = startTimestamp + (stopData.number * 60 * 1000L)
+                    ModelTripStop(
+                        name = stopData.location,
+                        address = stopData.location,
+                        startTime = stopStart,
+                        endTime = stopStart + (stopData.duration * 60 * 1000L),
+                        note = "Recorded live during $tripName",
+                        photos = emptyList()
+                    )
+                }
+
+                val primaryLocation = recordedStops.firstOrNull()?.location
+                    ?: if (latitude != 0.0) String.format(Locale.US, "%.4f, %.4f", latitude, longitude) else "Tracked Location"
+
+                val savedTrip = Trip(
+                    id = (SampleTrips.trips.maxOfOrNull { it.id } ?: 0) + 1,
+                    name = tripName.ifBlank { "New Tracked Trip" },
+                    location = primaryLocation,
+                    description = "Recorded live on ${SimpleDateFormat("MMM d, yyyy", Locale.US).format(Date())}",
+                    startTime = startTimestamp,
+                    endTime = endTimestamp,
+                    isFavorite = false,
+                    totalDistanceMeters = (recordedStops.size * 500).toDouble(),
+                    totalDurationMinutes = maxOf(1L, (endTimestamp - startTimestamp) / 60000),
+                    stops = modelStops,
+                    gpss = recordedGpsList.toList(),
+                    photos = emptyList()
+                )
+
+                SampleTrips.saveTrip(savedTrip)
+
                 navController.navigate(Destination.HOME.route) {
                     popUpTo(Destination.HOME.route) { inclusive = true }
                 }

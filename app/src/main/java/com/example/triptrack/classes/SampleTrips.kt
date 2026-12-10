@@ -239,6 +239,10 @@ object SampleTrips {
         )
     )
 
+    fun saveTrip(trip: Trip) {
+        trips.add(0, trip)
+    }
+
     fun updateTrip(
         oldName: String,
         newName: String,

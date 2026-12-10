@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
+import androidx.compose.material3.DisplayMode
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -75,7 +76,8 @@ fun EditTripScreen(
 
     val dateRangePickerState = rememberDateRangePickerState(
         initialSelectedStartDateMillis = selectedStartDateMillis,
-        initialSelectedEndDateMillis = selectedEndDateMillis
+        initialSelectedEndDateMillis = selectedEndDateMillis,
+        initialDisplayMode = DisplayMode.Input
     )
 
     val formattedDateText = remember(selectedStartDateMillis, selectedEndDateMillis) {

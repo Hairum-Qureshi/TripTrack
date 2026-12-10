@@ -259,6 +259,14 @@ object SampleTrips {
         }
     }
 
+    fun toggleFavorite(tripName: String) {
+        val index = trips.indexOfFirst { it.name.equals(tripName, ignoreCase = true) }
+        if (index != -1) {
+            val oldTrip = trips[index]
+            trips[index] = oldTrip.copy(isFavorite = !oldTrip.isFavorite)
+        }
+    }
+
     fun deleteTrip(tripName: String) {
         trips.removeAll { it.name.equals(tripName, ignoreCase = true) }
     }

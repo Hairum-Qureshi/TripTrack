@@ -1,10 +1,11 @@
 package com.example.triptrack.app_ui.screens
 
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -12,12 +13,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.triptrack.app_ui.screens.components.InteractiveGlobe
-import com.example.triptrack.app_ui.screens.components.TravelStat
-import androidx.compose.runtime.*
 import androidx.navigation.NavController
-import androidx.activity.compose.BackHandler
+import com.example.triptrack.app_ui.screens.components.InteractiveGlobe
 import com.example.triptrack.app_ui.screens.components.TravelMapOverlay
+import com.example.triptrack.app_ui.screens.components.TravelStat
 import com.example.triptrack.classes.SampleTrips
 
 @Composable
@@ -33,25 +32,42 @@ fun MapScreen(navController: NavController) {
 
     val trips = SampleTrips.trips
 
-    val locationToTrip = remember(trips) {
-        mapOf(
-            "Philadelphia, PA, United States" to "Philadelphia Trip",
-            "Boston, MA, United States" to "Boston Trip",
-            "New York, NY, United States" to "New York Trip",
-            "Baltimore, MD, United States" to "Baltimore Trip",
-            "Washington, D.C., United States" to "Washington DC Trip"
-        )
+    // Dynamically calculate travel stats from SampleTrips
+    val totalPlaces = remember(trips) {
+        val stopCount = trips.sumOf { it.stops.size }
+        if (stopCount > 0) stopCount else trips.size
     }
 
-    val totalPlaces = remember(trips) { trips.sumOf { it.stops.size } }
+    val totalPhotos = remember(trips) {
+        val tripPhotos = trips.sumOf { it.photos.size }
+        val stopPhotos = trips.sumOf { t -> t.stops.sumOf { s -> s.photos.size } }
+        tripPhotos + stopPhotos
+    }
 
-    val locationToImageUrl = mapOf(
-        "Philadelphia, PA, United States" to "https://media.istockphoto.com/id/2152776145/photo/philadelphia-busy-downtown-traffic.jpg?s=612x612&w=0&k=20&c=K4wBHkwQKZ5iV9H3I5hW0EhNyoNO1h1srBLWvhHVgLg=",
-        "Boston, MA, United States" to "https://thumbs.dreamstime.com/b/boston-massachusetts-usa-october-view-street-downtown-city-boston-massachusetts-view-street-327492433.jpg",
-        "New York, NY, United States" to "https://images.pexels.com/photos/34103736/pexels-photo-34103736/free-photo-of-busy-street-view-in-midtown-manhattan-nyc.jpeg",
-        "Baltimore, MD, United States" to "https://thumbs.dreamstime.com/b/baltimore-street-scene-high-rise-buildings-modern-towers-red-brick-facades-city-geometry-heart-downtown-392457602.jpg",
-        "Washington, D.C., United States" to "https://www.simplyawesometrips.com/wp-content/uploads/2024/12/US-Botanic-Garden-Capitol-Washington-DC.jpg"
-    )
+    val locationToTrip = remember(trips) {
+        trips.associate { trip ->
+            val fullLoc = if (trip.location.contains("United States", ignoreCase = true)) {
+                trip.location
+            } else {
+                "${trip.location}, United States"
+            }
+            fullLoc to trip.name
+        }
+    }
+
+    val locationToImageUrl = remember(trips) {
+        trips.associate { trip ->
+            val fullLoc = if (trip.location.contains("United States", ignoreCase = true)) {
+                trip.location
+            } else {
+                "${trip.location}, United States"
+            }
+            val imgUrl = trip.photos.firstOrNull()?.sourceString
+                ?: trip.stops.firstNotNullOfOrNull { it.photos.firstOrNull() }
+                ?: ""
+            fullLoc to imgUrl
+        }
+    }
 
     Box(
         modifier = Modifier
@@ -86,8 +102,8 @@ fun MapScreen(navController: NavController) {
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    TravelStat("$totalPlaces Places")
-                    TravelStat("99+ Photos")
+                    TravelStat(if (totalPlaces == 1) "1 Place" else "$totalPlaces Places")
+                    TravelStat(if (totalPhotos == 1) "1 Photo" else "$totalPhotos Photos")
                     TravelStat("1 Country")
                 }
             }
@@ -141,7 +157,11 @@ fun MapScreen(navController: NavController) {
                     }
                 },
                 onDeleteTrip = {
-                    // TODO: Delete saved trip location
+                    val tripName = locationToTrip[location]
+                    if (tripName != null) {
+                        SampleTrips.deleteTrip(tripName)
+                    }
+                    selectedLocation = null
                 }
             )
         }

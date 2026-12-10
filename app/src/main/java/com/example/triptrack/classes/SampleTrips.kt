@@ -253,13 +253,34 @@ object SampleTrips {
         trips.removeAll { it.name.equals(tripName, ignoreCase = true) }
     }
 
-    fun updateStop(oldStopName: String, newStopName: String, newAddress: String?, newNote: String) {
+    fun updateStop(
+        oldStopName: String,
+        newStopName: String,
+        newAddress: String?,
+        newNote: String,
+        newTime: String? = null
+    ) {
         for (i in trips.indices) {
             val stop = trips[i].stops.find { it.name.equals(oldStopName, ignoreCase = true) }
             if (stop != null) {
                 stop.name = newStopName
                 stop.address = newAddress
                 stop.note = newNote
+                if (!newTime.isNullOrBlank()) {
+                    try {
+                        val sdf = java.text.SimpleDateFormat("h:mm a", java.util.Locale.US)
+                        val parsed = sdf.parse(newTime)
+                        if (parsed != null) {
+                            val cal = java.util.Calendar.getInstance()
+                            val timeCal = java.util.Calendar.getInstance().apply { time = parsed }
+                            cal.set(java.util.Calendar.HOUR_OF_DAY, timeCal.get(java.util.Calendar.HOUR_OF_DAY))
+                            cal.set(java.util.Calendar.MINUTE, timeCal.get(java.util.Calendar.MINUTE))
+                            stop.arrivalTime = cal.timeInMillis
+                        }
+                    } catch (_: Exception) {
+                        // ignore
+                    }
+                }
                 trips[i] = trips[i] // Triggers Compose list recomposition
                 break
             }

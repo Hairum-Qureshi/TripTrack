@@ -11,6 +11,7 @@ import com.example.triptrack.app_ui.screens.HomeScreen
 import com.example.triptrack.app_ui.screens.LocationDetailsScreen
 import com.example.triptrack.app_ui.screens.MapScreen
 import com.example.triptrack.app_ui.screens.ProfileScreen
+import com.example.triptrack.app_ui.screens.ReviewTripPathScreen
 import com.example.triptrack.app_ui.screens.SettingsScreen
 import com.example.triptrack.app_ui.screens.StartNewTrip
 import com.example.triptrack.app_ui.screens.TrackingMode
@@ -44,6 +45,20 @@ fun AppNavHost(
                 },
                 onViewGallery = {
                     navController.navigate("trip_gallery/$tripName")
+                },
+                onReviewPath = {
+                    navController.navigate("review_trip_path/$tripName")
+                }
+            )
+        }
+
+        composable("review_trip_path/{tripName}") { backStackEntry ->
+            val tripName = backStackEntry.arguments?.getString("tripName") ?: ""
+            ReviewTripPathScreen(
+                tripName = tripName,
+                onBack = { navController.popBackStack() },
+                onLocationClick = { locationName ->
+                    navController.navigate("location_details/$locationName")
                 }
             )
         }

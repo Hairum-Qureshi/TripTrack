@@ -52,7 +52,8 @@ fun TripDetailsScreen(
     tripName: String = "Philadelphia Trip",
     onBack: () -> Unit = {},
     onEditTrip: () -> Unit = {},
-    onViewGallery: () -> Unit = {}
+    onViewGallery: () -> Unit = {},
+    onReviewPath: () -> Unit = {}
 ) {
     var showDeleteDialog by remember { mutableStateOf(false) }
 
@@ -248,6 +249,31 @@ fun TripDetailsScreen(
                 )
                 Text(
                     text = "Edit Trip Details",
+                    fontSize = 14.sp,
+                    color = Color.White
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(15.dp))
+        Column( // button Review Trip Path
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(color = ICON_PURPLE, shape = RoundedCornerShape(20.dp))
+                .clickable { onReviewPath() }
+                .padding(vertical = 12.dp, horizontal = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Place,
+                    contentDescription = "Review Trip Path",
+                    tint = Color.White
+                )
+                Text(
+                    text = "Review Trip Path",
                     fontSize = 14.sp,
                     color = Color.White
                 )

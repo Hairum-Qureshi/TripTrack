@@ -8,6 +8,8 @@ data class TripStop(
     var address: String? = null,
     var startTime: Long = System.currentTimeMillis(),
     var endTime: Long? = null,
+    var latitude: Double = 0.0,
+    var longitude: Double = 0.0,
     var note: String = "",
     var photos: List<String> = emptyList()
 ) {
@@ -18,6 +20,8 @@ data class TripStop(
         arrivalTime: Long,
         departureTime: Long? = null,
         duration: Duration = Duration.ZERO,
+        latitude: Double = 0.0,
+        longitude: Double = 0.0,
         note: String = "",
         photos: List<String> = emptyList()
     ) : this(
@@ -25,6 +29,8 @@ data class TripStop(
         address = address,
         startTime = arrivalTime,
         endTime = departureTime ?: if (duration > Duration.ZERO) arrivalTime + duration.inWholeMilliseconds else null,
+        latitude = latitude,
+        longitude = longitude,
         note = note,
         photos = photos
     )

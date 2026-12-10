@@ -1,5 +1,7 @@
 package com.example.triptrack.app_ui.screens
 
+import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -24,21 +26,21 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.example.triptrack.classes.SampleTrips
+import com.example.triptrack.classes.GalleryItem
+import com.example.triptrack.classes.GalleryStorage
+import com.example.triptrack.classes.SavedGalleryPhoto
+import org.json.JSONArray
+import org.json.JSONObject
 
 private val galleryPurple = Color(0xFF6750A4)
 
-private data class GalleryItem(
-    val name: String,
-    val type: String,
-    val uri: Uri? = null,
-    val sourceUrl: String? = null
-)
 
 // Placeholder media for the mid-fidelity prototype.
 private fun sampleGallery(tripName: String): List<GalleryItem> {
@@ -76,9 +78,25 @@ fun TripGalleryScreen(
     tripName: String,
     onBack: () -> Unit
 ) {
+    val context = LocalContext.current
+
+    val savedPhotos = GalleryStorage.tripPhotos.getOrPut(tripName) {
+        mutableListOf()
+    }
+
     val galleryItems = remember(tripName) {
         mutableStateListOf<GalleryItem>().apply {
             addAll(sampleGallery(tripName))
+
+            addAll(
+                savedPhotos.filter { it.folder == null }.map {photo ->
+                    GalleryItem(
+                        name = photo.name,
+                        type = "photo",
+                        uri = photo.uri
+                    )
+                }
+            )
         }
     }
 
@@ -90,8 +108,23 @@ fun TripGalleryScreen(
         mutableStateOf<GalleryItem?>(null)
     }
 
-    val folderPhotos = remember {
-        mutableStateMapOf<String, List<GalleryItem>>()
+    val folderPhotos = remember(tripName) {
+        mutableStateMapOf<String, List<GalleryItem>>().apply {
+            savedPhotos.filter { it.folder != null }
+                .groupBy { it.folder!! }
+                .forEach { folder, photos ->
+                    put(
+                        folder,
+                        photos.map { photo ->
+                            GalleryItem(
+                                name = photo.name,
+                                type = "photo",
+                                uri = photo.uri
+                            )
+                        }
+                    )
+                }
+        }
     }
 
     // Opens Android's photo picker without requesting
@@ -100,13 +133,30 @@ fun TripGalleryScreen(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
         if (uri != null) {
+            try {
+                context.contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            } catch (_: SecurityException) {
+
+            }
+
+            val folder = currentFolder
+
             val newPhoto = GalleryItem(
                 name = "New Photo",
                 type = "photo",
                 uri = uri
             )
 
-            val folder = currentFolder
+            savedPhotos.add(
+                SavedGalleryPhoto(
+                    name = newPhoto.name,
+                    uri = uri,
+                    folder = folder
+                )
+            )
 
             if (folder == null) {
                 galleryItems.add(newPhoto)

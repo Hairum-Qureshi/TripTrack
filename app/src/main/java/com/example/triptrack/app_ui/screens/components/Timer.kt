@@ -4,24 +4,27 @@ import android.os.SystemClock
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import kotlinx.coroutines.delay
 import java.util.Locale
 
 @Composable
-fun Timer(isPaused: Boolean = false): String {
-    var elapsedSeconds by remember { mutableStateOf(0L) }
+fun Timer(
+    isPaused: Boolean = false,
+    startTimeMillis: Long = rememberSaveable { SystemClock.elapsedRealtime() },
+): String {
+    var elapsedSeconds by remember {
+        mutableLongStateOf((SystemClock.elapsedRealtime() - startTimeMillis) / 1000)
+    }
 
-    LaunchedEffect(isPaused) {
+    LaunchedEffect(isPaused, startTimeMillis) {
         if (!isPaused) {
-            val startTime = SystemClock.elapsedRealtime() - (elapsedSeconds * 1000)
             while (true) {
-                elapsedSeconds =
-                    (SystemClock.elapsedRealtime() - startTime) / 1000
-
-                delay(1000)
+                elapsedSeconds = (SystemClock.elapsedRealtime() - startTimeMillis) / 1000
+                delay(500)
             }
         }
     }
@@ -30,13 +33,11 @@ fun Timer(isPaused: Boolean = false): String {
     val minutes = (elapsedSeconds % 3600) / 60
     val seconds = elapsedSeconds % 60
 
-    val formattedTime = String.format(
+    return String.format(
         Locale.US,
         "%02d:%02d:%02d",
         hours,
         minutes,
         seconds
     )
-
-    return formattedTime
 }

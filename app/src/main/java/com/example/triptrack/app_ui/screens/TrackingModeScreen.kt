@@ -1,3 +1,4 @@
+
 package com.example.triptrack.app_ui.screens
 
 import android.net.Uri
@@ -34,21 +35,28 @@ import com.example.triptrack.app_ui.screens.components.TripStop
 import com.example.triptrack.app_ui.screens.components.WaitingForStop
 import com.example.triptrack.app_ui.screens.components.Timer
 import com.example.triptrack.enums.Destination
-import kotlinx.coroutines.delay
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import kotlin.math.abs
+
+data class Coords(
+    val lat: Double,
+    val long: Double
+)
 
 data class RecordedStopData(
     val number: Int,
     val time: String,
     val location: String,
-    val duration: Int,
-    val triggerMillis: Long = 0L
+    val duration: Int
 )
 
-private val allCampusStops = listOf(
-    RecordedStopData(1, "11:30am", "Gore Hall", 3, triggerMillis = 3_000L),
-    RecordedStopData(2, "12:34pm", "Purnell Hall", 4, triggerMillis = 12_000L),
-    RecordedStopData(3, "1:14pm", "Smith Hall", 9, triggerMillis = 21_000L),
-    RecordedStopData(4, "1:29pm", "Kirkbride Hall", 11, triggerMillis = 30_000L)
+private val coordsToStopNames = mapOf<Coords, String>(
+    Coords(39.680696584813376, -75.75304218976858) to "Gore Hall",
+    Coords(39.680625398838075, -75.75540970141428) to "Purnell Hall",
+    Coords(39.68081531138204, -75.75426171602537) to "Smith Hall",
+    Coords(39.68146625200959, -75.75426524830945) to "Kirkbride Hall"
 )
 
 @Composable
@@ -59,18 +67,7 @@ fun TrackingMode(
     val purple = Color(0xFF4F378B)
     val lightPurple = Color(0xFFE8DEF8)
 
-    val permissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestMultiplePermissions()
-    ) { _ -> }
-
-    LaunchedEffect(Unit) {
-        permissionLauncher.launch(
-            arrayOf(
-                Manifest.permission.ACCESS_FINE_LOCATION,
-                Manifest.permission.ACCESS_COARSE_LOCATION
-            )
-        )
-    }
+    val context = LocalContext.current
 
     var showEndTrip by remember {
         mutableStateOf(false)
@@ -80,8 +77,8 @@ fun TrackingMode(
         mutableLongStateOf(SystemClock.elapsedRealtime())
     }
 
-    var recordedStops by remember {
-        mutableStateOf(listOf<RecordedStopData>())
+    val recordedStops = remember {
+        mutableStateListOf<RecordedStopData>()
     }
 
     val recordedTime = Timer(
@@ -89,9 +86,13 @@ fun TrackingMode(
         startTimeMillis = trackingStartTimeMillis
     )
 
-    // ------
+    var currentStopName by remember {
+        mutableStateOf<String?>(null)
+    }
 
-    val context = LocalContext.current
+    var arrivalTime by remember {
+        mutableLongStateOf(0L)
+    }
 
     val locationManager = remember {
         context.getSystemService(Context.LOCATION_SERVICE)
@@ -115,17 +116,77 @@ fun TrackingMode(
         )
     }
 
-    rememberLauncherForActivityResult(
+    val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
         hasPermission =
             permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true
     }
 
+    LaunchedEffect(Unit) {
+        if (!hasPermission) {
+            permissionLauncher.launch(
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                )
+            )
+        }
+    }
+
     DisposableEffect(hasPermission, showEndTrip) {
+
         val listener = LocationListener { location ->
+
             latitude = location.latitude
             longitude = location.longitude
+
+            val currentTime = location.time
+
+            val stopName = coordsToStopNames.entries.find { (coords, _) ->
+                abs(coords.lat - latitude) <= 0.0001 &&
+                        abs(coords.long - longitude) <= 0.0001
+            }?.value
+
+            if (stopName != currentStopName) {
+                currentStopName = stopName
+                arrivalTime = currentTime
+
+                if (stopName != null) {
+                    val alreadyRecorded = recordedStops.any {
+                        it.location == stopName
+                    }
+
+                    if (!alreadyRecorded) {
+                        recordedStops.add(
+                            RecordedStopData(
+                                number = recordedStops.size + 1,
+                                time = SimpleDateFormat(
+                                    "h:mma",
+                                    Locale.US
+                                ).format(Date(currentTime)),
+                                location = stopName,
+                                duration = 0
+                            )
+                        )
+                    }
+                }
+            }
+
+            if (stopName != null) {
+                val durationMinutes =
+                    ((currentTime - arrivalTime) / 60000).toInt()
+
+                val index = recordedStops.indexOfFirst {
+                    it.location == stopName
+                }
+
+                if (index != -1) {
+                    recordedStops[index] = recordedStops[index].copy(
+                        duration = durationMinutes
+                    )
+                }
+            }
         }
 
         if (hasPermission && !showEndTrip) {
@@ -141,8 +202,6 @@ fun TrackingMode(
             locationManager.removeUpdates(listener)
         }
     }
-
-    // ------
 
     Column(
         modifier = Modifier
@@ -199,20 +258,19 @@ fun TrackingMode(
                 .padding(top = 24.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-//            recordedStops.forEach { stop ->
-//                TripStop(
-//                    number = stop.number,
-//                    time = stop.time,
-//                    location = stop.location,
-//                    duration = stop.duration,
-//                    onClick = {
-//                        navController.navigate("location_details/${Uri.encode(stop.location)}")
-//                    }
-//                )
-//            }
-
-            Text("Latitude: $latitude")
-            Text("Longitude: $longitude")
+            recordedStops.forEach { stop ->
+                TripStop(
+                    number = stop.number,
+                    time = stop.time,
+                    location = stop.location,
+                    duration = stop.duration,
+                    onClick = {
+                        navController.navigate(
+                            "location_details/${Uri.encode(stop.location)}"
+                        )
+                    }
+                )
+            }
 
             WaitingForStop()
         }

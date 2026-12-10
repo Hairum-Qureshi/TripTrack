@@ -25,78 +25,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.triptrack.classes.SampleTrips
+import com.example.triptrack.classes.Trip
 
 private val tripPurple = Color(0xFF6750A4)
 private val lightPurple = Color(0xFFEADDFF)
-
-private data class SavedTrip(
-    val name: String,
-    val date: String,
-    val year: String,
-    val locations: List<String>,
-    val favorite: Boolean
-)
-
-// Sample trips for the interactive prototype.
-private val savedTrips = listOf(
-    SavedTrip(
-        "Philadelphia Trip",
-        "Oct. 12th, 2024",
-        "2024",
-        listOf(
-            "Independence Hall",
-            "Liberty Bell",
-            "Reading Terminal Market"
-        ),
-        true
-    ),
-    SavedTrip(
-        "New York Trip",
-        "Apr. 23rd, 2024",
-        "2024",
-        listOf(
-            "Times Square",
-            "Central Park",
-            "Brooklyn Bridge",
-            "Empire State Building",
-            "Grand Central Station"
-        ),
-        false
-    ),
-    SavedTrip(
-        "Washington DC Trip",
-        "Nov. 1st, 2020",
-        "2020",
-        listOf(
-            "Lincoln Memorial",
-            "Washington Monument",
-            "White House",
-            "National Mall"
-        ),
-        true
-    ),
-    SavedTrip(
-        "Baltimore Trip",
-        "June 15th, 2024",
-        "2024",
-        listOf(
-            "Inner Harbor",
-            "National Aquarium"
-        ),
-        false
-    ),
-    SavedTrip(
-        "Boston Trip",
-        "Aug. 8th, 2020",
-        "2020",
-        listOf(
-            "Boston Common",
-            "Freedom Trail",
-            "Quincy Market"
-        ),
-        false
-    )
-)
 
 @Composable
 fun TripsScreen(
@@ -118,7 +51,7 @@ fun TripsScreen(
         }
     }
 
-    val selectedTrip = savedTrips.find { it.name == selectedTripName }
+    val selectedTrip = SampleTrips.trips.find { it.name == selectedTripName }
 
     val handleBack = {
         if (showGallery) {
@@ -155,18 +88,18 @@ fun TripsScreen(
         return
     }
 
-    val filteredTrips = savedTrips.filter { tripItem ->
+    val filteredTrips = SampleTrips.trips.filter { tripItem ->
 
         val matchesSearch =
             tripItem.name.contains(search, ignoreCase = true) ||
-                    tripItem.date.contains(search, ignoreCase = true) ||
-                    tripItem.locations.any {
-                        it.contains(search, ignoreCase = true)
+                    tripItem.formattedDate.contains(search, ignoreCase = true) ||
+                    tripItem.stops.any {
+                        it.name.contains(search, ignoreCase = true)
                     }
 
         val matchesFilter = when (selectedFilter) {
             "All" -> true
-            "Favorites" -> tripItem.favorite
+            "Favorites" -> tripItem.isFavorite
             else -> tripItem.year == selectedFilter
         }
 
@@ -320,12 +253,12 @@ fun TripsScreen(
                         )
 
                         Text(
-                            text = tripItem.date,
+                            text = tripItem.formattedDate,
                             fontSize = 15.sp
                         )
 
                         Text(
-                            text = "${tripItem.locations.size} Places",
+                            text = "${tripItem.stops.size} Places",
                             fontSize = 15.sp
                         )
                     }
@@ -348,7 +281,7 @@ fun TripsScreen(
 
 @Composable
 private fun SavedTripDetails(
-    trip: SavedTrip,
+    trip: Trip,
     onBack: () -> Unit,
     onGallery: () -> Unit,
     onLocationClick: ((String) -> Unit)? = null
@@ -388,13 +321,13 @@ private fun SavedTripDetails(
         }
 
         Text(
-            text = trip.date,
+            text = trip.formattedDate,
             fontSize = 17.sp,
             color = Color.DarkGray
         )
 
         Text(
-            text = "${trip.locations.size} Recorded Places",
+            text = "${trip.stops.size} Recorded Places",
             fontSize = 19.sp,
             fontWeight = FontWeight.Medium,
             modifier = Modifier.padding(vertical = 20.dp)
@@ -404,12 +337,12 @@ private fun SavedTripDetails(
             modifier = Modifier.weight(1f)
         ) {
 
-            items(trip.locations) { location ->
+            items(trip.stops) { stop ->
 
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { onLocationClick?.invoke(location) }
+                        .clickable { onLocationClick?.invoke(stop.name) }
                         .padding(vertical = 16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -419,7 +352,7 @@ private fun SavedTripDetails(
                     )
 
                     Text(
-                        text = location,
+                        text = stop.name,
                         fontSize = 18.sp,
                         modifier = Modifier.padding(start = 12.dp)
                     )

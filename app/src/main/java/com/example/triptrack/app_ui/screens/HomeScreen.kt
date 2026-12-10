@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import com.example.triptrack.app_ui.screens.components.SpotlightScreenChoice
+import com.example.triptrack.classes.SampleTrips
 
 private val brandPurple = Color(0xFF6750A4)
 private val lightPurpleHeader = Color(0xFFF3EDF7)
@@ -151,37 +152,7 @@ fun TripSpotlightFeed(
     modifier: Modifier = Modifier,
     onGoToTrip: (String) -> Unit
 ) {
-    val sampleTrips = listOf(
-        "Philadelphia Trip",
-        "New York Trip",
-        "Washington DC",
-        "Baltimore",
-        "Boston"
-    )
-
-    val sampleYears = listOf(
-        "2024",
-        "2024",
-        "2020",
-        "2024",
-        "2020"
-    )
-
-    val sampleTripPics = listOf(
-        "https://media.istockphoto.com/id/2152776145/photo/philadelphia-busy-downtown-traffic.jpg?s=612x612&w=0&k=20&c=K4wBHkwQKZ5iV9H3I5hW0EhNyoNO1h1srBLWvhHVgLg=",
-        "https://images.pexels.com/photos/34103736/pexels-photo-34103736/free-photo-of-busy-street-view-in-midtown-manhattan-nyc.jpeg",
-        "https://www.simplyawesometrips.com/wp-content/uploads/2024/12/US-Botanic-Garden-Capitol-Washington-DC.jpg",
-        "https://thumbs.dreamstime.com/b/baltimore-street-scene-high-rise-buildings-modern-towers-red-brick-facades-city-geometry-heart-downtown-392457602.jpg",
-        "https://thumbs.dreamstime.com/b/boston-massachusetts-usa-october-view-street-downtown-city-boston-massachusetts-view-street-327492433.jpg"
-    )
-
-    val sampleContentDescriptions = listOf(
-        "Picture of Philly",
-        "Picture of New York",
-        "Picture of DC",
-        "Picture of Baltimore",
-        "Picture of Boston"
-    )
+    val trips = SampleTrips.trips
 
     Column(
         modifier = modifier
@@ -189,10 +160,10 @@ fun TripSpotlightFeed(
             .verticalScroll(rememberScrollState())
             .padding(bottom = 8.dp)
     ) {
-        sampleTrips.forEachIndexed { index, tripName ->
+        trips.forEach { trip ->
             ElevatedCard(
                 onClick = {
-                    onGoToTrip(tripName)
+                    onGoToTrip(trip.name)
                 },
                 elevation = CardDefaults.cardElevation(
                     defaultElevation = 6.dp
@@ -214,7 +185,7 @@ fun TripSpotlightFeed(
                         contentAlignment = Alignment.CenterStart
                     ) {
                         Text(
-                            text = "$tripName (${sampleYears[index]})",
+                            text = "${trip.name} (${trip.year})",
                             fontSize = 18.sp,
                             color = Color.Black,
                             fontWeight = FontWeight.SemiBold,
@@ -222,15 +193,18 @@ fun TripSpotlightFeed(
                         )
                     }
 
-                    // Stretched image fitting container
-                    AsyncImage(
-                        model = sampleTripPics[index],
-                        contentDescription = sampleContentDescriptions[index],
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(200.dp)
-                    )
+                    val photoUrl = trip.photos.firstOrNull()?.sourceString
+                    if (photoUrl != null) {
+                        // Stretched image fitting container
+                        AsyncImage(
+                            model = photoUrl,
+                            contentDescription = trip.photos.firstOrNull()?.caption ?: "Trip Picture",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(200.dp)
+                        )
+                    }
                 }
             }
         }
@@ -241,29 +215,7 @@ fun TripSpotlightFeed(
 fun FriendsTripsFeed(
     modifier: Modifier = Modifier
 ) {
-    val sampleTrips = listOf(
-        "Philadelphia Trip",
-        "New York Trip",
-        "Greece"
-    )
-
-    val sampleYears = listOf(
-        "2024",
-        "2024",
-        "2023"
-    )
-
-    val sampleTripPics = listOf(
-        "https://media.istockphoto.com/id/2152776145/photo/philadelphia-busy-downtown-traffic.jpg?s=612x612&w=0&k=20&c=K4wBHkwQKZ5iV9H3I5hW0EhNyoNO1h1srBLWvhHVgLg=",
-        "https://images.pexels.com/photos/34103736/pexels-photo-34103736/free-photo-of-busy-street-view-in-midtown-manhattan-nyc.jpeg",
-        "https://t4.ftcdn.net/jpg/01/86/42/03/360_F_186420372_gk5ONSAqmrIqGf67ycfBrIE7xYF4EIJl.jpg"
-    )
-
-    val sampleContentDescriptions = listOf(
-        "Picture of Philly",
-        "Picture of New York",
-        "Picture of Nafplio"
-    )
+    val trips = SampleTrips.trips.take(3)
 
     Column(
         modifier = modifier
@@ -271,7 +223,7 @@ fun FriendsTripsFeed(
             .verticalScroll(rememberScrollState())
             .padding(bottom = 8.dp)
     ) {
-        sampleTrips.forEachIndexed { index, tripName ->
+        trips.forEachIndexed { index, trip ->
             ElevatedCard(
                 elevation = CardDefaults.cardElevation(
                     defaultElevation = 6.dp
@@ -311,7 +263,7 @@ fun FriendsTripsFeed(
                             )
 
                             Text(
-                                text = "$tripName (${sampleYears[index]})",
+                                text = "${trip.name} (${trip.year})",
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = Color.Black,
@@ -320,14 +272,17 @@ fun FriendsTripsFeed(
                         }
                     }
 
-                    AsyncImage(
-                        model = sampleTripPics[index],
-                        contentDescription = sampleContentDescriptions[index],
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(200.dp)
-                    )
+                    val photoUrl = trip.photos.firstOrNull()?.sourceString
+                    if (photoUrl != null) {
+                        AsyncImage(
+                            model = photoUrl,
+                            contentDescription = trip.photos.firstOrNull()?.caption ?: "Trip Picture",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(200.dp)
+                        )
+                    }
                 }
             }
         }

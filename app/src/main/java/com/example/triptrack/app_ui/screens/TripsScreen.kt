@@ -16,87 +16,23 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
+import com.example.triptrack.classes.SampleTrips
+import com.example.triptrack.classes.Trip
 
 private val tripPurple = Color(0xFF6750A4)
 private val lightPurple = Color(0xFFEADDFF)
-
-private data class SavedTrip(
-    val name: String,
-    val date: String,
-    val year: String,
-    val locations: List<String>,
-    val favorite: Boolean
-)
-
-// Sample trips for the interactive prototype.
-private val savedTrips = listOf(
-    SavedTrip(
-        "Philadelphia Trip",
-        "Oct. 12th, 2024",
-        "2024",
-        listOf(
-            "Independence Hall",
-            "Liberty Bell",
-            "Reading Terminal Market"
-        ),
-        true
-    ),
-    SavedTrip(
-        "New York Trip",
-        "Apr. 23rd, 2024",
-        "2024",
-        listOf(
-            "Times Square",
-            "Central Park",
-            "Brooklyn Bridge",
-            "Empire State Building",
-            "Grand Central Station"
-        ),
-        false
-    ),
-    SavedTrip(
-        "Washington DC Trip",
-        "Nov. 1st, 2020",
-        "2020",
-        listOf(
-            "Lincoln Memorial",
-            "Washington Monument",
-            "White House",
-            "National Mall"
-        ),
-        true
-    ),
-    SavedTrip(
-        "Baltimore Trip",
-        "June 15th, 2024",
-        "2024",
-        listOf(
-            "Inner Harbor",
-            "National Aquarium"
-        ),
-        false
-    ),
-    SavedTrip(
-        "Boston Trip",
-        "Aug. 8th, 2020",
-        "2020",
-        listOf(
-            "Boston Common",
-            "Freedom Trail",
-            "Quincy Market"
-        ),
-        false
-    )
-)
 
 @Composable
 fun TripsScreen(
@@ -118,7 +54,7 @@ fun TripsScreen(
         }
     }
 
-    val selectedTrip = savedTrips.find { it.name == selectedTripName }
+    val selectedTrip = SampleTrips.trips.find { it.name == selectedTripName }
 
     val handleBack = {
         if (showGallery) {
@@ -155,18 +91,19 @@ fun TripsScreen(
         return
     }
 
-    val filteredTrips = savedTrips.filter { tripItem ->
+    val filteredTrips = SampleTrips.trips.filter { tripItem ->
 
         val matchesSearch =
             tripItem.name.contains(search, ignoreCase = true) ||
-                    tripItem.date.contains(search, ignoreCase = true) ||
-                    tripItem.locations.any {
-                        it.contains(search, ignoreCase = true)
+                    tripItem.location.contains(search, ignoreCase = true) ||
+                    tripItem.formattedDate.contains(search, ignoreCase = true) ||
+                    tripItem.stops.any {
+                        it.name.contains(search, ignoreCase = true)
                     }
 
         val matchesFilter = when (selectedFilter) {
             "All" -> true
-            "Favorites" -> tripItem.favorite
+            "Favorites" -> tripItem.isFavorite
             else -> tripItem.year == selectedFilter
         }
 
@@ -293,6 +230,9 @@ fun TripsScreen(
         ) {
             items(filteredTrips) { tripItem ->
 
+                val tripPhotoUrl = tripItem.photos.firstOrNull()?.sourceString
+                    ?: tripItem.stops.firstNotNullOfOrNull { it.photos.firstOrNull() }
+
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -303,9 +243,20 @@ fun TripsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
 
-                    TripImagePlaceholder(
-                        modifier = Modifier.size(78.dp)
-                    )
+                    if (tripPhotoUrl != null) {
+                        AsyncImage(
+                            model = tripPhotoUrl,
+                            contentDescription = tripItem.name,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(78.dp)
+                                .clip(RoundedCornerShape(6.dp))
+                        )
+                    } else {
+                        TripImagePlaceholder(
+                            modifier = Modifier.size(78.dp)
+                        )
+                    }
 
                     Column(
                         modifier = Modifier
@@ -320,13 +271,14 @@ fun TripsScreen(
                         )
 
                         Text(
-                            text = tripItem.date,
-                            fontSize = 15.sp
+                            text = "${tripItem.location} • ${tripItem.formattedDate}",
+                            fontSize = 14.sp,
+                            color = Color.Gray
                         )
 
                         Text(
-                            text = "${tripItem.locations.size} Places",
-                            fontSize = 15.sp
+                            text = "${tripItem.stops.size} Places",
+                            fontSize = 14.sp
                         )
                     }
 
@@ -348,7 +300,7 @@ fun TripsScreen(
 
 @Composable
 private fun SavedTripDetails(
-    trip: SavedTrip,
+    trip: Trip,
     onBack: () -> Unit,
     onGallery: () -> Unit,
     onLocationClick: ((String) -> Unit)? = null
@@ -388,13 +340,13 @@ private fun SavedTripDetails(
         }
 
         Text(
-            text = trip.date,
+            text = "${trip.location} • ${trip.formattedDate}",
             fontSize = 17.sp,
             color = Color.DarkGray
         )
 
         Text(
-            text = "${trip.locations.size} Recorded Places",
+            text = "${trip.stops.size} Recorded Places",
             fontSize = 19.sp,
             fontWeight = FontWeight.Medium,
             modifier = Modifier.padding(vertical = 20.dp)
@@ -404,22 +356,36 @@ private fun SavedTripDetails(
             modifier = Modifier.weight(1f)
         ) {
 
-            items(trip.locations) { location ->
+            items(trip.stops) { stop ->
+
+                val stopPhotoUrl = stop.photos.firstOrNull()
+                    ?: trip.photos.firstOrNull()?.sourceString
 
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { onLocationClick?.invoke(location) }
+                        .clickable { onLocationClick?.invoke(stop.name) }
                         .padding(vertical = 16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
 
-                    TripImagePlaceholder(
-                        modifier = Modifier.size(64.dp)
-                    )
+                    if (stopPhotoUrl != null) {
+                        AsyncImage(
+                            model = stopPhotoUrl,
+                            contentDescription = stop.name,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(64.dp)
+                                .clip(RoundedCornerShape(6.dp))
+                        )
+                    } else {
+                        TripImagePlaceholder(
+                            modifier = Modifier.size(64.dp)
+                        )
+                    }
 
                     Text(
-                        text = location,
+                        text = stop.name,
                         fontSize = 18.sp,
                         modifier = Modifier.padding(start = 12.dp)
                     )

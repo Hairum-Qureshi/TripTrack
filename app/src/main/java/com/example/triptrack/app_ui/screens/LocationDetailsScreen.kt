@@ -28,10 +28,10 @@ import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,19 +39,53 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
+import com.example.triptrack.classes.SampleTrips
+import com.example.triptrack.classes.TripStop
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
 fun LocationDetailsScreen(
     modifier: Modifier = Modifier,
+    locationName: String = "Independence Hall",
     onBack: () -> Unit = {},
     onEditLocation: () -> Unit = {}
 ) {
     var showDeleteDialog by remember { mutableStateOf(false) }
+
+    val (stop, trip) = remember(locationName) {
+        for (t in SampleTrips.trips) {
+            val s = t.stops.find { it.name.equals(locationName, ignoreCase = true) }
+            if (s != null) return@remember Pair(s, t)
+        }
+        val firstTrip = SampleTrips.trips.first()
+        Pair(
+            firstTrip.stops.firstOrNull() ?: TripStop(
+                name = locationName,
+                arrivalTime = System.currentTimeMillis(),
+                duration = kotlin.time.Duration.ZERO
+            ),
+            firstTrip
+        )
+    }
+
+    val formattedTime = remember(stop.arrivalTime) {
+        if (stop.arrivalTime > 0) {
+            val sdf = SimpleDateFormat("h:mm a", Locale.US)
+            sdf.format(Date(stop.arrivalTime))
+        } else "10:20 AM"
+    }
+
+    val durationText = "${stop.duration.inWholeMinutes} Minutes"
 
     if (showDeleteDialog) {
         AlertDialog(
@@ -110,23 +144,38 @@ fun LocationDetailsScreen(
                 color = Color.Gray
             )
         }
-        Box( // image of the location
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(160.dp)
-                .background(Color.LightGray, RoundedCornerShape(20.dp)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Image,
-                contentDescription = "featured image",
-                tint = Color(0xFF625B71),
-                modifier = Modifier.size(56.dp)
+
+        val photoUrl = stop.photos.firstOrNull() ?: trip.photos.firstOrNull()?.sourceString
+        if (photoUrl != null) {
+            AsyncImage(
+                model = photoUrl,
+                contentDescription = stop.name,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(160.dp)
+                    .clip(RoundedCornerShape(20.dp))
             )
+        } else {
+            Box( // image of the location
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(160.dp)
+                    .background(Color.LightGray, RoundedCornerShape(20.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Image,
+                    contentDescription = "featured image",
+                    tint = Color(0xFF625B71),
+                    modifier = Modifier.size(56.dp)
+                )
+            }
         }
+
         Text(
             textAlign = TextAlign.Left,
-            text = "Independence Hall",
+            text = stop.name,
             fontWeight = FontWeight.SemiBold,
             fontSize = (24.sp)
         )
@@ -137,7 +186,7 @@ fun LocationDetailsScreen(
                 tint = ICON_PURPLE
             )
             Text(
-                text = "Philadelphia, PA",
+                text = stop.address ?: trip.name,
                 fontSize = 16.sp
             )
         }
@@ -160,7 +209,7 @@ fun LocationDetailsScreen(
                     tint = ICON_PURPLE
                 )
                 Text(
-                    text = "10:20 AM",
+                    text = formattedTime,
                     fontSize = 18.sp
                 )
                 Text(
@@ -181,7 +230,7 @@ fun LocationDetailsScreen(
                     tint = ICON_PURPLE
                 )
                 Text(
-                    text = "20 Minutes",
+                    text = durationText,
                     fontSize = 18.sp
                 )
                 Text(
@@ -223,7 +272,7 @@ fun LocationDetailsScreen(
                 tint = ICON_PURPLE
             )
             Text(
-                text = "Photos will appear under the 'Philadelphia' tag",
+                text = "Photos will appear under the '${stop.name}' tag",
                 fontSize = 12.sp
             )
         }
@@ -240,7 +289,7 @@ fun LocationDetailsScreen(
                 fontWeight = FontWeight.SemiBold
             )
             Text(
-                text = "No Notes Added",
+                text = if (stop.note.isNotBlank()) stop.note else "No Notes Added",
                 fontSize = 14.sp
             )
         }

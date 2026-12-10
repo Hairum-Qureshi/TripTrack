@@ -7,6 +7,7 @@ import java.util.Locale
 class Trip(
     val id: Int,
     val name: String,
+    val location: String,
     val description: String = "",
     val startTime: Long = System.currentTimeMillis(),
     val endTime: Long?,

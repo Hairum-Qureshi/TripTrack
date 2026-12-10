@@ -7,7 +7,8 @@ object SampleTrips {
     val trips: List<Trip> = listOf(
         Trip(
             id = 1,
-            name = "Philadelphia Trip",
+            name = "Philly Trip",
+            location = "Philadelphia, PA",
             description = "Historic trip exploring Philly landmarks and markets.",
             startTime = 1728734400000L, // Oct 12, 2024
             endTime = 1728770400000L,
@@ -54,6 +55,7 @@ object SampleTrips {
         Trip(
             id = 2,
             name = "New York Trip",
+            location = "New York, NY",
             description = "Touring iconic Manhattan spots.",
             startTime = 1713873600000L, // Apr 23, 2024
             endTime = 1713916800000L,
@@ -114,6 +116,7 @@ object SampleTrips {
         Trip(
             id = 3,
             name = "Washington DC Trip",
+            location = "Washington, D.C.",
             description = "Visiting national monuments and museums.",
             startTime = 1604232000000L, // Nov 1, 2020
             endTime = 1604268000000L,
@@ -160,6 +163,7 @@ object SampleTrips {
         Trip(
             id = 4,
             name = "Baltimore Trip",
+            location = "Baltimore, MD",
             description = "Waterfront and aquarium trip.",
             startTime = 1718452800000L, // June 15, 2024
             endTime = 1718488800000L,
@@ -194,6 +198,7 @@ object SampleTrips {
         Trip(
             id = 5,
             name = "Boston Trip",
+            location = "Boston, MA",
             description = "Walking the historic Freedom Trail.",
             startTime = 1596888000000L, // Aug 8, 2020
             endTime = 1596924000000L,

@@ -95,6 +95,7 @@ fun TripsScreen(
 
         val matchesSearch =
             tripItem.name.contains(search, ignoreCase = true) ||
+                    tripItem.location.contains(search, ignoreCase = true) ||
                     tripItem.formattedDate.contains(search, ignoreCase = true) ||
                     tripItem.stops.any {
                         it.name.contains(search, ignoreCase = true)
@@ -270,13 +271,14 @@ fun TripsScreen(
                         )
 
                         Text(
-                            text = tripItem.formattedDate,
-                            fontSize = 15.sp
+                            text = "${tripItem.location} • ${tripItem.formattedDate}",
+                            fontSize = 14.sp,
+                            color = Color.Gray
                         )
 
                         Text(
                             text = "${tripItem.stops.size} Places",
-                            fontSize = 15.sp
+                            fontSize = 14.sp
                         )
                     }
 
@@ -338,7 +340,7 @@ private fun SavedTripDetails(
         }
 
         Text(
-            text = trip.formattedDate,
+            text = "${trip.location} • ${trip.formattedDate}",
             fontSize = 17.sp,
             color = Color.DarkGray
         )

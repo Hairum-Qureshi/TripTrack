@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,16 +13,23 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,29 +44,69 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.triptrack.classes.SampleTrips
+import com.example.triptrack.classes.TripStop
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditLocationDetailsScreen(
     modifier: Modifier = Modifier,
+    locationName: String = "Independence Hall",
     onBack: () -> Unit = {}
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
 
-    var locationName by remember { mutableStateOf("Independence Hall Philadelphia, PA") }
-    var tag by remember { mutableStateOf("Philadelphia") }
-    var time by remember { mutableStateOf("10:20 AM") }
-    var note by remember {
-        mutableStateOf(
-            "I had a really nice time at Independence Hall. I managed to learn a lot about its history which I’m really passionate about."
+    val (existingStop, existingTrip) = remember(locationName) {
+        for (t in SampleTrips.trips) {
+            val s = t.stops.find { it.name.equals(locationName, ignoreCase = true) }
+            if (s != null) return@remember Pair(s, t)
+        }
+        val firstTrip = SampleTrips.trips.first()
+        Pair(
+            firstTrip.stops.firstOrNull() ?: TripStop(
+                name = locationName,
+                arrivalTime = System.currentTimeMillis(),
+                duration = kotlin.time.Duration.ZERO
+            ),
+            firstTrip
         )
     }
+
+    val formattedTime = remember(existingStop.arrivalTime) {
+        if (existingStop.arrivalTime > 0) {
+            val sdf = SimpleDateFormat("h:mm a", Locale.US)
+            sdf.format(Date(existingStop.arrivalTime))
+        } else "10:20 AM"
+    }
+
+    val initialTimeParts = remember(formattedTime) { parseTo24HourAndMinute(formattedTime) }
+
+    val timePickerState = rememberTimePickerState(
+        initialHour = initialTimeParts.first,
+        initialMinute = initialTimeParts.second,
+        is24Hour = false
+    )
+
+    var showTimePickerDialog by remember { mutableStateOf(false) }
+
+    val formattedSelectedTime = remember(timePickerState.hour, timePickerState.minute) {
+        format12HourTime(timePickerState.hour, timePickerState.minute)
+    }
+
+    var stopNameInput by remember(existingStop) { mutableStateOf(existingStop.name) }
+    var tagInput by remember(existingStop) { mutableStateOf(existingStop.address ?: existingTrip.name) }
+    var noteInput by remember(existingStop) { mutableStateOf(existingStop.note) }
 
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(Color.White)
-            .padding(horizontal = 20.dp, vertical = 10.dp) ,
+            .padding(horizontal = 20.dp, vertical = 10.dp)
+            .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Row( // Header
@@ -91,7 +139,7 @@ fun EditLocationDetailsScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "Editing Details for Independence Hall",
+                text = "Editing Details for ${existingStop.name}",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.Black
@@ -104,7 +152,7 @@ fun EditLocationDetailsScreen(
                 .fillMaxWidth()
                 .border(1.dp, Color(0xFFE0E0E0), RoundedCornerShape(12.dp))
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
@@ -113,8 +161,8 @@ fun EditLocationDetailsScreen(
                     color = Color.DarkGray
                 )
                 OutlinedTextField(
-                    value = locationName,
-                    onValueChange = { locationName = it },
+                    value = stopNameInput,
+                    onValueChange = { stopNameInput = it },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(8.dp),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -134,13 +182,13 @@ fun EditLocationDetailsScreen(
 
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = "Tag:",
+                    text = "Tag / Address:",
                     fontSize = 14.sp,
                     color = Color.DarkGray
                 )
                 OutlinedTextField(
-                    value = tag,
-                    onValueChange = { tag = it },
+                    value = tagInput,
+                    onValueChange = { tagInput = it },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(8.dp),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -158,31 +206,26 @@ fun EditLocationDetailsScreen(
                 )
             }
 
-            // Field: Time
+            // Field: Time Picker
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     text = "Time:",
                     fontSize = 14.sp,
                     color = Color.DarkGray
                 )
-                OutlinedTextField(
-                    value = time,
-                    onValueChange = { time = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(8.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color.LightGray,
-                        unfocusedBorderColor = Color.LightGray
-                    ),
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(
-                        onDone = {
-                            keyboardController?.hide()
-                            focusManager.clearFocus()
-                        }
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .border(1.dp, Color.LightGray, RoundedCornerShape(8.dp))
+                        .clickable { showTimePickerDialog = true }
+                        .padding(horizontal = 16.dp, vertical = 14.dp)
+                ) {
+                    Text(
+                        text = formattedSelectedTime,
+                        fontSize = 16.sp,
+                        color = Color.Black
                     )
-                )
+                }
             }
 
             // Field: Note
@@ -193,8 +236,8 @@ fun EditLocationDetailsScreen(
                     color = Color.DarkGray
                 )
                 OutlinedTextField(
-                    value = note,
-                    onValueChange = { note = it },
+                    value = noteInput,
+                    onValueChange = { noteInput = it },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(110.dp),
@@ -224,6 +267,13 @@ fun EditLocationDetailsScreen(
                     .clickable {
                         keyboardController?.hide()
                         focusManager.clearFocus()
+                        SampleTrips.updateStop(
+                            oldStopName = locationName,
+                            newStopName = stopNameInput,
+                            newAddress = tagInput,
+                            newNote = noteInput,
+                            newTime = formattedSelectedTime
+                        )
                         onBack()
                     }
                     .padding(vertical = 14.dp),
@@ -261,4 +311,52 @@ fun EditLocationDetailsScreen(
 
         Spacer(modifier = Modifier.height(10.dp))
     }
+
+    if (showTimePickerDialog) {
+        AlertDialog(
+            onDismissRequest = { showTimePickerDialog = false },
+            confirmButton = {
+                TextButton(onClick = { showTimePickerDialog = false }) {
+                    Text("OK", color = ICON_PURPLE, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showTimePickerDialog = false }) {
+                    Text("Cancel", color = Color.Gray)
+                }
+            },
+            text = {
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    TimePicker(state = timePickerState)
+                }
+            }
+        )
+    }
+}
+
+private fun parseTo24HourAndMinute(timeStr: String): Pair<Int, Int> {
+    try {
+        val parts = timeStr.trim().split(" ", ":")
+        if (parts.size >= 3) {
+            var h = parts[0].toIntOrNull() ?: 10
+            val m = parts[1].toIntOrNull() ?: 20
+            val isPm = parts[2].equals("PM", ignoreCase = true)
+            if (isPm && h < 12) h += 12
+            if (!isPm && h == 12) h = 0
+            return Pair(h, m)
+        }
+    } catch (_: Exception) {
+        // ignore
+    }
+    return Pair(10, 20)
+}
+
+private fun format12HourTime(hour24: Int, minute: Int): String {
+    val amPm = if (hour24 >= 12) "PM" else "AM"
+    var hour12 = hour24 % 12
+    if (hour12 == 0) hour12 = 12
+    return "$hour12:${String.format(Locale.US, "%02d", minute)} $amPm"
 }

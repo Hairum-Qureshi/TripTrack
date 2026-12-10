@@ -1,10 +1,11 @@
 package com.example.triptrack.classes
 
+import androidx.compose.runtime.mutableStateListOf
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 
 object SampleTrips {
-    val trips: List<Trip> = listOf(
+    val trips = mutableStateListOf<Trip>(
         Trip(
             id = 1,
             name = "Philly Trip",
@@ -22,7 +23,10 @@ object SampleTrips {
                     arrivalTime = 1728734400000L,
                     departureTime = 1728741600000L,
                     duration = 2.hours,
-                    note = "Birthplace of the United States Declaration of Independence."
+                    latitude = 39.9489,
+                    longitude = -75.1500,
+                    note = "awesome looking building.",
+                    photos = listOf("https://plus.unsplash.com/premium_photo-1697729447666-c39f50d595ea?q=80&w=1171&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D")
                 ),
                 TripStop(
                     name = "Liberty Bell",
@@ -30,7 +34,10 @@ object SampleTrips {
                     arrivalTime = 1728743400000L,
                     departureTime = 1728747000000L,
                     duration = 1.hours,
-                    note = "Famous symbol of American liberty."
+                    latitude = 39.9496,
+                    longitude = -75.1503,
+                    note = "liberty bell i saw.",
+                    photos = listOf("https://images.unsplash.com/photo-1719238804704-0322e8f06893?q=80&w=880&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D")
                 ),
                 TripStop(
                     name = "Reading Terminal Market",
@@ -38,10 +45,17 @@ object SampleTrips {
                     arrivalTime = 1728750600000L,
                     departureTime = 1728757800000L,
                     duration = 2.hours,
-                    note = "Historic public market with amazing food."
+                    latitude = 39.9533,
+                    longitude = -75.1592,
+                    note = "amazing food.",
+                    photos = listOf("https://images.unsplash.com/photo-1615040757977-09b7e573f977?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D")
                 )
             ),
-            gpss = listOf(TripGPS(1), TripGPS(2)),
+            gpss = listOf(
+                TripGPS(1, 39.9489, -75.1500),
+                TripGPS(2, 39.9496, -75.1503),
+                TripGPS(3, 39.9533, -75.1592)
+            ),
             photos = listOf(
                 TripPhoto(
                     sourceString = "https://media.istockphoto.com/id/2152776145/photo/philadelphia-busy-downtown-traffic.jpg?s=612x612&w=0&k=20&c=K4wBHkwQKZ5iV9H3I5hW0EhNyoNO1h1srBLWvhHVgLg=",
@@ -49,6 +63,20 @@ object SampleTrips {
                     longitude = -75.1500,
                     stopId = null,
                     caption = "Philadelphia Downtown"
+                ),
+                TripPhoto(
+                    sourceString = "https://images.unsplash.com/photo-1618312776768-c5926372a2f5?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+                    latitude = 39.9489,
+                    longitude = -75.1500,
+                    stopId = null,
+                    caption = "Love Sign"
+                ),
+                TripPhoto(
+                    sourceString = "https://images.unsplash.com/photo-1544295699-624f04212074?q=80&w=1632&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+                    latitude = 39.9489,
+                    longitude = -75.1500,
+                    stopId = null,
+                    caption = "Schuylkill River"
                 )
             )
         ),
@@ -69,7 +97,10 @@ object SampleTrips {
                     arrivalTime = 1713873600000L,
                     departureTime = 1713879000000L,
                     duration = 90.minutes,
-                    note = "Bright lights and big crowds."
+                    latitude = 40.7580,
+                    longitude = -73.9855,
+                    note = "Bright lights and big crowds.",
+                    photos = listOf("https://images.unsplash.com/photo-1534430480872-3498386e7856")
                 ),
                 TripStop(
                     name = "Central Park",
@@ -77,7 +108,10 @@ object SampleTrips {
                     arrivalTime = 1713882600000L,
                     departureTime = 1713893400000L,
                     duration = 3.hours,
-                    note = "Stroll around the reservoir."
+                    latitude = 40.7812,
+                    longitude = -73.9665,
+                    note = "Stroll around the reservoir.",
+                    photos = listOf("https://images.unsplash.com/photo-1518391846015-55a9cc003b25")
                 ),
                 TripStop(
                     name = "Brooklyn Bridge",
@@ -85,24 +119,39 @@ object SampleTrips {
                     arrivalTime = 1713897000000L,
                     departureTime = 1713904200000L,
                     duration = 2.hours,
-                    note = "Scenic view of Manhattan skyline."
+                    latitude = 40.7061,
+                    longitude = -73.9969,
+                    note = "Scenic view of Manhattan skyline.",
+                    photos = listOf("https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9")
                 ),
                 TripStop(
                     name = "Empire State Building",
                     address = "20 W 34th St, New York, NY",
                     arrivalTime = 1713906000000L,
                     departureTime = 1713913200000L,
-                    duration = 2.hours
+                    duration = 2.hours,
+                    latitude = 40.7488,
+                    longitude = -73.9857,
+                    photos = listOf("https://images.unsplash.com/photo-1543716091-a840c05249ec")
                 ),
                 TripStop(
                     name = "Grand Central Station",
                     address = "89 E 42nd St, New York, NY",
                     arrivalTime = 1713913200000L,
                     departureTime = 1713916800000L,
-                    duration = 1.hours
+                    duration = 1.hours,
+                    latitude = 40.7527,
+                    longitude = -73.9772,
+                    photos = listOf("https://images.unsplash.com/photo-1538688525198-9b88f6f53126")
                 )
             ),
-            gpss = listOf(TripGPS(1), TripGPS(2)),
+            gpss = listOf(
+                TripGPS(1, 40.7580, -73.9855),
+                TripGPS(2, 40.7812, -73.9665),
+                TripGPS(3, 40.7061, -73.9969),
+                TripGPS(4, 40.7488, -73.9857),
+                TripGPS(5, 40.7527, -73.9772)
+            ),
             photos = listOf(
                 TripPhoto(
                     sourceString = "https://images.pexels.com/photos/34103736/pexels-photo-34103736/free-photo-of-busy-street-view-in-midtown-manhattan-nyc.jpeg",
@@ -128,28 +177,45 @@ object SampleTrips {
                     name = "Lincoln Memorial",
                     address = "2 Lincoln Memorial Circle NW, Washington, DC",
                     arrivalTime = 1604232000000L,
-                    duration = 90.minutes
+                    duration = 90.minutes,
+                    latitude = 38.8893,
+                    longitude = -77.0506,
+                    photos = listOf("https://images.unsplash.com/photo-1501469537000-8408d6d84f93")
                 ),
                 TripStop(
                     name = "Washington Monument",
                     address = "2 15th St NW, Washington, DC",
                     arrivalTime = 1604239200000L,
-                    duration = 1.hours
+                    duration = 1.hours,
+                    latitude = 38.8895,
+                    longitude = -77.0353,
+                    photos = listOf("https://images.unsplash.com/photo-1557160854-e1e89fdd3286")
                 ),
                 TripStop(
                     name = "White House",
                     address = "1600 Pennsylvania Avenue NW, Washington, DC",
                     arrivalTime = 1604246400000L,
-                    duration = 1.hours
+                    duration = 1.hours,
+                    latitude = 38.8977,
+                    longitude = -77.0365,
+                    photos = listOf("https://images.unsplash.com/photo-1523292562811-8fa7962a78c8")
                 ),
                 TripStop(
                     name = "National Mall",
                     address = "Washington, DC",
                     arrivalTime = 1604253600000L,
-                    duration = 150.minutes
+                    duration = 150.minutes,
+                    latitude = 38.8896,
+                    longitude = -77.0229,
+                    photos = listOf("https://images.unsplash.com/photo-1617581629397-a72507c3de9e")
                 )
             ),
-            gpss = emptyList(),
+            gpss = listOf(
+                TripGPS(1, 38.8893, -77.0506),
+                TripGPS(2, 38.8895, -77.0353),
+                TripGPS(3, 38.8977, -77.0365),
+                TripGPS(4, 38.8896, -77.0229)
+            ),
             photos = listOf(
                 TripPhoto(
                     sourceString = "https://www.simplyawesometrips.com/wp-content/uploads/2024/12/US-Botanic-Garden-Capitol-Washington-DC.jpg",
@@ -175,16 +241,25 @@ object SampleTrips {
                     name = "Inner Harbor",
                     address = "Baltimore, MD",
                     arrivalTime = 1718452800000L,
-                    duration = 2.hours
+                    duration = 2.hours,
+                    latitude = 39.2858,
+                    longitude = -76.6083,
+                    photos = listOf("https://thumbs.dreamstime.com/b/baltimore-street-scene-high-rise-buildings-modern-towers-red-brick-facades-city-geometry-heart-downtown-392457602.jpg")
                 ),
                 TripStop(
                     name = "National Aquarium",
                     address = "501 E Pratt St, Baltimore, MD",
                     arrivalTime = 1718463600000L,
-                    duration = 3.hours
+                    duration = 3.hours,
+                    latitude = 39.2851,
+                    longitude = -76.6084,
+                    photos = listOf("https://images.unsplash.com/photo-1589308078059-be1415eab4c3")
                 )
             ),
-            gpss = emptyList(),
+            gpss = listOf(
+                TripGPS(1, 39.2858, -76.6083),
+                TripGPS(2, 39.2851, -76.6084)
+            ),
             photos = listOf(
                 TripPhoto(
                     sourceString = "https://thumbs.dreamstime.com/b/baltimore-street-scene-high-rise-buildings-modern-towers-red-brick-facades-city-geometry-heart-downtown-392457602.jpg",
@@ -210,22 +285,35 @@ object SampleTrips {
                     name = "Boston Common",
                     address = "139 Tremont St, Boston, MA",
                     arrivalTime = 1596888000000L,
-                    duration = 90.minutes
+                    duration = 90.minutes,
+                    latitude = 42.3550,
+                    longitude = -71.0656,
+                    photos = listOf("https://images.unsplash.com/photo-1506146332389-18140dc7b2fb")
                 ),
                 TripStop(
                     name = "Freedom Trail",
                     address = "Boston, MA",
                     arrivalTime = 1596895200000L,
-                    duration = 3.hours
+                    duration = 3.hours,
+                    latitude = 42.3588,
+                    longitude = -71.0568,
+                    photos = listOf("https://images.unsplash.com/photo-1573108724029-4c46571d6490")
                 ),
                 TripStop(
                     name = "Quincy Market",
                     address = "206 S Market St, Boston, MA",
                     arrivalTime = 1596906000000L,
-                    duration = 2.hours
+                    duration = 2.hours,
+                    latitude = 42.3601,
+                    longitude = -71.0547,
+                    photos = listOf("https://images.unsplash.com/photo-1513836279014-a89f7a76ae86")
                 )
             ),
-            gpss = emptyList(),
+            gpss = listOf(
+                TripGPS(1, 42.3550, -71.0656),
+                TripGPS(2, 42.3588, -71.0568),
+                TripGPS(3, 42.3601, -71.0547)
+            ),
             photos = listOf(
                 TripPhoto(
                     sourceString = "https://thumbs.dreamstime.com/b/boston-massachusetts-usa-october-view-street-downtown-city-boston-massachusetts-view-street-327492433.jpg",
@@ -237,4 +325,97 @@ object SampleTrips {
             )
         )
     )
+
+    fun saveTrip(trip: Trip) {
+        trips.add(0, trip)
+    }
+
+    fun addPhotoToTrip(tripName: String, photoUrl: String) {
+        val index = trips.indexOfFirst { it.name.equals(tripName, ignoreCase = true) }
+        if (index != -1) {
+            val trip = trips[index]
+            val updatedPhotos = trip.photos.toMutableList().apply {
+                add(0, TripPhoto(sourceString = photoUrl, caption = "Added Photo"))
+            }
+            trip.photos = updatedPhotos
+            trips[index] = trip
+        }
+    }
+
+    fun updateTrip(
+        oldName: String,
+        newName: String,
+        newLocation: String,
+        newStartTime: Long? = null,
+        newEndTime: Long? = null
+    ) {
+        val index = trips.indexOfFirst { it.name.equals(oldName, ignoreCase = true) }
+        if (index != -1) {
+            val trip = trips[index]
+            trip.name = newName
+            trip.location = newLocation
+            if (newStartTime != null) {
+                trip.startTime = newStartTime
+            }
+            trip.endTime = newEndTime
+            trips[index] = trip // Triggers Compose list recomposition
+        }
+    }
+
+    fun toggleFavorite(tripName: String) {
+        val index = trips.indexOfFirst { it.name.equals(tripName, ignoreCase = true) }
+        if (index != -1) {
+            val oldTrip = trips[index]
+            trips[index] = oldTrip.copy(isFavorite = !oldTrip.isFavorite)
+        }
+    }
+
+    fun deleteTrip(tripName: String) {
+        trips.removeAll { it.name.equals(tripName, ignoreCase = true) }
+    }
+
+    fun updateStop(
+        oldStopName: String,
+        newStopName: String,
+        newAddress: String?,
+        newNote: String,
+        newTime: String? = null
+    ) {
+        for (i in trips.indices) {
+            val stop = trips[i].stops.find { it.name.equals(oldStopName, ignoreCase = true) }
+            if (stop != null) {
+                stop.name = newStopName
+                stop.address = newAddress
+                stop.note = newNote
+                if (!newTime.isNullOrBlank()) {
+                    try {
+                        val sdf = java.text.SimpleDateFormat("h:mm a", java.util.Locale.US)
+                        val parsed = sdf.parse(newTime)
+                        if (parsed != null) {
+                            val cal = java.util.Calendar.getInstance()
+                            val timeCal = java.util.Calendar.getInstance().apply { time = parsed }
+                            cal.set(java.util.Calendar.HOUR_OF_DAY, timeCal.get(java.util.Calendar.HOUR_OF_DAY))
+                            cal.set(java.util.Calendar.MINUTE, timeCal.get(java.util.Calendar.MINUTE))
+                            stop.arrivalTime = cal.timeInMillis
+                        }
+                    } catch (_: Exception) {
+                        // ignore
+                    }
+                }
+                trips[i] = trips[i] // Triggers Compose list recomposition
+                break
+            }
+        }
+    }
+
+    fun deleteStop(stopName: String) {
+        for (i in trips.indices) {
+            val trip = trips[i]
+            if (trip.stops.any { it.name.equals(stopName, ignoreCase = true) }) {
+                val updatedStops = trip.stops.filterNot { it.name.equals(stopName, ignoreCase = true) }
+                trips[i] = trip.copy(stops = updatedStops)
+                break
+            }
+        }
+    }
 }

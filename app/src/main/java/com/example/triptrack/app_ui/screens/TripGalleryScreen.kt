@@ -1,14 +1,11 @@
-
 package com.example.triptrack.app_ui.screens
 
-import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -25,48 +22,52 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
+import com.example.triptrack.classes.SampleTrips
 
 private val galleryPurple = Color(0xFF6750A4)
 
 private data class GalleryItem(
     val name: String,
     val type: String,
-    val uri: Uri? = null
+    val uri: Uri? = null,
+    val sourceUrl: String? = null
 )
 
 // Placeholder media for the mid-fidelity prototype.
 private fun sampleGallery(tripName: String): List<GalleryItem> {
-    val folderName = if (tripName == "Philadelphia Trip") {
+    val trip = SampleTrips.trips.find { it.name.equals(tripName, ignoreCase = true) }
+    val tripPhotoItems = trip?.photos?.map { photo ->
+        GalleryItem(
+            name = photo.caption.ifBlank { "Trip Photo" },
+            type = "photo",
+            uri = try { Uri.parse(photo.sourceString) } catch (_: Exception) { null },
+            sourceUrl = photo.sourceString
+        )
+    } ?: emptyList()
+
+    val folderName = if (tripName.contains("Philly", ignoreCase = true) || tripName.contains("Philadelphia", ignoreCase = true)) {
         "Independence Hall Photos"
     } else {
         "Trip Photos"
     }
 
-    return listOf(
+    return tripPhotoItems + listOf(
         GalleryItem("Photo 1", "photo"),
         GalleryItem("Photo 2", "photo"),
         GalleryItem("Photo 3", "photo"),
-        GalleryItem("Photo 4", "photo"),
         GalleryItem(folderName, "folder"),
+        GalleryItem("Photo 4", "photo"),
         GalleryItem("Photo 5", "photo"),
-        GalleryItem("Photo 6", "photo"),
         GalleryItem("Trip Video", "video"),
-        GalleryItem("Photo 7", "photo"),
-        GalleryItem("Photo 8", "photo"),
-        GalleryItem("Photo 9", "photo"),
-        GalleryItem("Photo 10", "photo"),
-        GalleryItem("More Photos", "folder"),
-        GalleryItem("Other Memories", "folder"),
-        GalleryItem("Photo 11", "photo"),
-        GalleryItem("Photo 12", "photo")
+        GalleryItem("Photo 6", "photo"),
+        GalleryItem("More Photos", "folder")
     )
 }
 
@@ -124,116 +125,109 @@ fun TripGalleryScreen(
         }
     }
 
-    BackHandler {
+    BackHandler(enabled = true) {
         goBack()
-    }
-
-    val displayedItems = if (currentFolder == null) {
-        galleryItems.toList()
-    } else {
-        folderPhotos[currentFolder].orEmpty()
     }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.White)
-            .padding(horizontal = 16.dp)
+            .padding(16.dp)
     ) {
 
         Text(
             text = "Trip Track",
             fontSize = 22.sp,
-            fontWeight = FontWeight.SemiBold,
             color = Color.DarkGray,
-            modifier = Modifier.padding(top = 16.dp)
+            fontWeight = FontWeight.SemiBold
         )
 
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 16.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(vertical = 12.dp)
         ) {
 
             Text(
                 text = "←",
                 fontSize = 32.sp,
-                color = Color.Black,
-                modifier = Modifier
-                    .clickable { goBack() }
-                    .padding(end = 12.dp)
+                modifier = Modifier.clickable { goBack() }
             )
 
             Text(
                 text = currentFolder ?: "$tripName Gallery",
                 fontSize = 22.sp,
-                fontWeight = FontWeight.Medium,
-                color = Color.Black,
-                modifier = Modifier.weight(1f)
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(start = 16.dp)
             )
         }
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-
-            Text(
-                text = "${displayedItems.size} items",
-                color = Color.Gray,
-                fontSize = 14.sp
-            )
-
-            TextButton(
-                onClick = {
-                    photoPicker.launch(
-                        PickVisualMediaRequest(
-                            ActivityResultContracts
-                                .PickVisualMedia.ImageOnly
-                        )
-                    )
-                }
-            ) {
-                Text(
-                    text = "+ Add Photo",
-                    color = galleryPurple
-                )
-            }
-        }
-
-        if (displayedItems.isEmpty()) {
-            Text(
-                text = "No photos yet. Add a photo to this folder.",
-                color = Color.Gray,
-                modifier = Modifier.padding(vertical = 24.dp)
-            )
+        val displayedItems = if (currentFolder == null) {
+            galleryItems.toList()
+        } else {
+            folderPhotos[currentFolder].orEmpty()
         }
 
         LazyVerticalGrid(
-            columns = GridCells.Fixed(4),
-            modifier = Modifier.weight(1f),
+            columns = GridCells.Fixed(3),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            contentPadding = PaddingValues(bottom = 16.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.weight(1f)
         ) {
+
+            item {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            photoPicker.launch(
+                                PickVisualMediaRequest(
+                                    ActivityResultContracts
+                                        .PickVisualMedia.ImageOnly
+                                )
+                            )
+                        }
+                ) {
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(1f)
+                            .background(
+                                color = galleryPurple.copy(alpha = 0.15f),
+                                shape = RoundedCornerShape(8.dp)
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+
+                        Text(
+                            text = "+",
+                            fontSize = 36.sp,
+                            color = galleryPurple
+                        )
+                    }
+
+                    Text(
+                        text = "+ Add Photo",
+                        fontSize = 11.sp,
+                        color = Color.DarkGray,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
 
             items(displayedItems) { item ->
 
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable {
-                            if (item.type == "folder") {
-                                currentFolder = item.name
-                            } else {
-                                selectedItem = item
-                            }
-                        },
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.clickable {
+                        if (item.type == "folder") {
+                            currentFolder = item.name
+                        } else {
+                            selectedItem = item
+                        }
+                    }
                 ) {
 
                     when (item.type) {
@@ -262,9 +256,10 @@ fun TripGalleryScreen(
                         }
 
                         else -> {
-                            if (item.uri != null) {
+                            val photoModel = item.sourceUrl ?: item.uri
+                            if (photoModel != null) {
                                 GalleryPhoto(
-                                    uri = item.uri,
+                                    model = photoModel,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .aspectRatio(1f)
@@ -295,10 +290,11 @@ fun TripGalleryScreen(
             },
             text = {
                 Column {
+                    val photoModel = item.sourceUrl ?: item.uri
                     when {
-                        item.uri != null -> {
+                        photoModel != null -> {
                             GalleryPhoto(
-                                uri = item.uri,
+                                model = photoModel,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(240.dp)
@@ -344,52 +340,15 @@ fun TripGalleryScreen(
 
 @Composable
 private fun GalleryPhoto(
-    uri: Uri,
+    model: Any,
     modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
-
-    val bitmap = remember(uri) {
-        runCatching {
-            val bounds = BitmapFactory.Options().apply {
-                inJustDecodeBounds = true
-            }
-
-            context.contentResolver.openInputStream(uri)?.use {
-                BitmapFactory.decodeStream(it, null, bounds)
-            }
-
-            var sampleSize = 1
-
-            while (
-                bounds.outWidth / sampleSize > 1200 ||
-                bounds.outHeight / sampleSize > 1200
-            ) {
-                sampleSize *= 2
-            }
-
-            val options = BitmapFactory.Options().apply {
-                inSampleSize = sampleSize
-            }
-
-            context.contentResolver.openInputStream(uri)?.use {
-                BitmapFactory.decodeStream(it, null, options)
-            }
-        }.getOrNull()
-    }
-
-    if (bitmap != null) {
-        Image(
-            bitmap = bitmap.asImageBitmap(),
-            contentDescription = "Selected trip photo",
-            contentScale = ContentScale.Crop,
-            modifier = modifier.clip(
-                RoundedCornerShape(8.dp)
-            )
-        )
-    } else {
-        TripImagePlaceholder(modifier = modifier)
-    }
+    AsyncImage(
+        model = model,
+        contentDescription = "Selected trip photo",
+        contentScale = ContentScale.Crop,
+        modifier = modifier.clip(RoundedCornerShape(8.dp))
+    )
 }
 
 @Composable
@@ -397,25 +356,37 @@ private fun GalleryFolderIcon(
     modifier: Modifier = Modifier
 ) {
 
-    Canvas(modifier = modifier) {
+    Canvas(
+        modifier = modifier.background(
+            Color(0xFFEADDFF),
+            RoundedCornerShape(8.dp)
+        )
+    ) {
 
-        val w = size.width
-        val h = size.height
+        val folderColor = Color(0xFF6750A4)
 
-        val folder = Path().apply {
-            moveTo(w * 0.12f, h * 0.25f)
-            lineTo(w * 0.40f, h * 0.25f)
-            lineTo(w * 0.50f, h * 0.35f)
-            lineTo(w * 0.88f, h * 0.35f)
-            lineTo(w * 0.88f, h * 0.80f)
-            lineTo(w * 0.12f, h * 0.80f)
-            close()
-        }
+        drawRect(
+            color = folderColor,
+            topLeft = Offset(
+                size.width * 0.20f,
+                size.height * 0.28f
+            ),
+            size = Size(
+                size.width * 0.28f,
+                size.height * 0.12f
+            )
+        )
 
-        drawPath(
-            path = folder,
-            color = Color(0xFF222222),
-            style = Stroke(width = 4.dp.toPx())
+        drawRect(
+            color = folderColor,
+            topLeft = Offset(
+                size.width * 0.20f,
+                size.height * 0.36f
+            ),
+            size = Size(
+                size.width * 0.60f,
+                size.height * 0.36f
+            )
         )
     }
 }
@@ -425,29 +396,44 @@ private fun GalleryVideoIcon(
     modifier: Modifier = Modifier
 ) {
 
-    Canvas(modifier = modifier) {
+    Canvas(
+        modifier = modifier.background(
+            Color(0xFFE8E4ED),
+            RoundedCornerShape(8.dp)
+        )
+    ) {
 
-        val w = size.width
-        val h = size.height
+        val videoColor = Color(0xFF6750A4)
 
-        drawRect(
-            color = Color(0xFF222222),
-            topLeft = Offset(w * 0.08f, h * 0.25f),
-            size = Size(w * 0.56f, h * 0.50f),
-            style = Stroke(width = 4.dp.toPx())
+        drawCircle(
+            color = videoColor,
+            radius = size.width * 0.24f,
+            center = Offset(
+                size.width * 0.50f,
+                size.height * 0.50f
+            ),
+            style = Stroke(width = size.width * 0.05f)
         )
 
-        val lens = Path().apply {
-            moveTo(w * 0.64f, h * 0.45f)
-            lineTo(w * 0.92f, h * 0.25f)
-            lineTo(w * 0.92f, h * 0.75f)
-            lineTo(w * 0.64f, h * 0.55f)
+        val playTriangle = Path().apply {
+            moveTo(
+                size.width * 0.44f,
+                size.height * 0.38f
+            )
+            lineTo(
+                size.width * 0.62f,
+                size.height * 0.50f
+            )
+            lineTo(
+                size.width * 0.44f,
+                size.height * 0.62f
+            )
             close()
         }
 
         drawPath(
-            path = lens,
-            color = Color(0xFF222222)
+            path = playTriangle,
+            color = videoColor
         )
     }
 }

@@ -1,10 +1,10 @@
 package com.example.triptrack.classes
 
-class TripPhoto(
-    val sourceString: String,
-    val timestamp: Long = System.currentTimeMillis(),
-    val latitude: Double?,
-    val longitude: Double?,
-    val stopId: TripStop?,
-    val caption: String = ""
+data class TripPhoto(
+    var sourceString: String,
+    var timestamp: Long = System.currentTimeMillis(),
+    var latitude: Double? = null,
+    var longitude: Double? = null,
+    var stopId: TripStop? = null,
+    var caption: String = ""
 )

@@ -1,4 +1,3 @@
-
 package com.example.triptrack.app_ui.screens
 
 import androidx.activity.compose.BackHandler
@@ -11,6 +10,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -30,10 +32,15 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.example.triptrack.classes.SampleTrips
 import com.example.triptrack.classes.Trip
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 
 private val tripPurple = Color(0xFF6750A4)
 private val lightPurple = Color(0xFFEADDFF)
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TripsScreen(
     onBack: (() -> Unit)? = null,
@@ -47,6 +54,10 @@ fun TripsScreen(
     var selectedFilter by rememberSaveable { mutableStateOf("All") }
     var selectedTripName by rememberSaveable { mutableStateOf(tripName) }
     var showGallery by rememberSaveable { mutableStateOf(false) }
+
+    var filterStartDateMillis by rememberSaveable { mutableStateOf<Long?>(null) }
+    var filterEndDateMillis by rememberSaveable { mutableStateOf<Long?>(null) }
+    var showDateRangePickerDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(tripName) {
         if (tripName != null) {
@@ -101,13 +112,12 @@ fun TripsScreen(
                         it.name.contains(search, ignoreCase = true)
                     }
 
-        val matchesFilter = when (selectedFilter) {
-            "All" -> true
-            "Favorites" -> tripItem.isFavorite
-            else -> tripItem.year == selectedFilter
-        }
+        val matchesFilter = if (selectedFilter == "Favorites") tripItem.isFavorite else true
 
-        matchesSearch && matchesFilter
+        val matchesStartDate = filterStartDateMillis == null || tripItem.startTime >= filterStartDateMillis!!
+        val matchesEndDate = filterEndDateMillis == null || tripItem.startTime <= (filterEndDateMillis!! + 86399999L)
+
+        matchesSearch && matchesFilter && matchesStartDate && matchesEndDate
     }
 
     Column(
@@ -180,36 +190,78 @@ fun TripsScreen(
             )
         )
 
+        // Material 3 Filter Chips Row
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween
+                .padding(vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
+            // "All" Filter Chip
+            FilterChip(
+                selected = selectedFilter == "All",
+                onClick = { selectedFilter = "All" },
+                label = { Text("All", fontSize = 12.sp) },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = lightPurple,
+                    selectedLabelColor = tripPurple
+                )
+            )
 
-            listOf("All", "2024", "2020", "Favorites")
-                .forEach { filter ->
-
-                    Text(
-                        text = filter,
-                        fontSize = 17.sp,
-                        color = Color.Black,
-                        modifier = Modifier
-                            .background(
-                                color = if (
-                                    selectedFilter == filter
-                                ) lightPurple else Color.Transparent,
-                                shape = RoundedCornerShape(20.dp)
-                            )
-                            .clickable {
-                                selectedFilter = filter
-                            }
-                            .padding(
-                                horizontal = 10.dp,
-                                vertical = 4.dp
-                            )
-                    )
+            // Date Range Filter Chip
+            val dateChipLabel = remember(filterStartDateMillis, filterEndDateMillis) {
+                if (filterStartDateMillis != null) {
+                    val sdf = SimpleDateFormat("MM/dd/yy", Locale.US)
+                    sdf.timeZone = TimeZone.getTimeZone("UTC")
+                    val start = sdf.format(Date(filterStartDateMillis!!))
+                    val end = filterEndDateMillis?.let { sdf.format(Date(it)) }
+                    if (end != null && filterEndDateMillis != filterStartDateMillis) {
+                        "$start-$end"
+                    } else {
+                        start
+                    }
+                } else {
+                    "Date Range"
                 }
+            }
+
+            FilterChip(
+                selected = filterStartDateMillis != null,
+                onClick = { showDateRangePickerDialog = true },
+                label = { Text(dateChipLabel, fontSize = 12.sp) },
+                trailingIcon = if (filterStartDateMillis != null) {
+                    {
+                        Text(
+                            text = "✕",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = tripPurple,
+                            modifier = Modifier.clickable {
+                                filterStartDateMillis = null
+                                filterEndDateMillis = null
+                            }
+                        )
+                    }
+                } else null,
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = lightPurple,
+                    selectedLabelColor = tripPurple
+                )
+            )
+
+            // "Favorites" Filter Chip (at the end)
+            FilterChip(
+                selected = selectedFilter == "Favorites",
+                onClick = {
+                    selectedFilter = if (selectedFilter == "Favorites") "All" else "Favorites"
+                },
+                label = { Text("Favorites", fontSize = 12.sp) },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = lightPurple,
+                    selectedLabelColor = tripPurple
+                )
+            )
         }
 
         HorizontalDivider(
@@ -236,56 +288,78 @@ fun TripsScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable {
-                            selectedTripName = tripItem.name
-                        }
-                        .padding(vertical = 20.dp),
+                        .padding(vertical = 16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
 
-                    if (tripPhotoUrl != null) {
-                        AsyncImage(
-                            model = tripPhotoUrl,
-                            contentDescription = tripItem.name,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .size(78.dp)
-                                .clip(RoundedCornerShape(6.dp))
-                        )
-                    } else {
-                        TripImagePlaceholder(
-                            modifier = Modifier.size(78.dp)
-                        )
-                    }
-
-                    Column(
+                    Row(
                         modifier = Modifier
                             .weight(1f)
-                            .padding(horizontal = 10.dp)
+                            .clickable {
+                                selectedTripName = tripItem.name
+                            },
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
+                        if (tripPhotoUrl != null) {
+                            AsyncImage(
+                                model = tripPhotoUrl,
+                                contentDescription = tripItem.name,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .size(72.dp)
+                                    .clip(RoundedCornerShape(6.dp))
+                            )
+                        } else {
+                            TripImagePlaceholder(
+                                modifier = Modifier.size(72.dp)
+                            )
+                        }
 
-                        Text(
-                            text = tripItem.name,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Medium
-                        )
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(horizontal = 10.dp)
+                        ) {
 
-                        Text(
-                            text = "${tripItem.location} • ${tripItem.formattedDate}",
-                            fontSize = 14.sp,
-                            color = Color.Gray
-                        )
+                            Text(
+                                text = tripItem.name,
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Medium
+                            )
 
-                        Text(
-                            text = "${tripItem.stops.size} Places",
-                            fontSize = 14.sp
+                            Text(
+                                text = "${tripItem.location} • ${tripItem.formattedDate}",
+                                fontSize = 13.sp,
+                                color = Color.Gray
+                            )
+
+                            Text(
+                                text = "${tripItem.stops.size} Places",
+                                fontSize = 13.sp
+                            )
+                        }
+                    }
+
+                    IconButton(
+                        onClick = {
+                            SampleTrips.toggleFavorite(tripItem.name)
+                        }
+                    ) {
+                        Icon(
+                            imageVector = if (tripItem.isFavorite) Icons.Default.Star else Icons.Default.StarBorder,
+                            contentDescription = if (tripItem.isFavorite) "Unfavorite trip" else "Favorite trip",
+                            tint = if (tripItem.isFavorite) Color(0xFFFFB300) else Color.Gray,
+                            modifier = Modifier.size(28.dp)
                         )
                     }
 
                     Text(
                         text = "›",
-                        fontSize = 36.sp,
-                        color = Color.Black
+                        fontSize = 32.sp,
+                        color = Color.Black,
+                        modifier = Modifier.clickable {
+                            selectedTripName = tripItem.name
+                        }
                     )
                 }
 
@@ -294,6 +368,48 @@ fun TripsScreen(
                     thickness = 1.dp
                 )
             }
+        }
+    }
+
+    if (showDateRangePickerDialog) {
+        val dateRangePickerState = rememberDateRangePickerState(
+            initialSelectedStartDateMillis = filterStartDateMillis,
+            initialSelectedEndDateMillis = filterEndDateMillis,
+            initialDisplayMode = DisplayMode.Input
+        )
+
+        DatePickerDialog(
+            onDismissRequest = { showDateRangePickerDialog = false },
+            confirmButton = {
+                TextButton(
+                    enabled = dateRangePickerState.selectedStartDateMillis != null,
+                    onClick = {
+                        filterStartDateMillis = dateRangePickerState.selectedStartDateMillis
+                        filterEndDateMillis = dateRangePickerState.selectedEndDateMillis
+                        showDateRangePickerDialog = false
+                    }
+                ) {
+                    Text("Apply", color = tripPurple, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        filterStartDateMillis = null
+                        filterEndDateMillis = null
+                        showDateRangePickerDialog = false
+                    }
+                ) {
+                    Text("Clear", color = Color.Gray)
+                }
+            }
+        ) {
+            DateRangePicker(
+                state = dateRangePickerState,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(450.dp)
+            )
         }
     }
 }

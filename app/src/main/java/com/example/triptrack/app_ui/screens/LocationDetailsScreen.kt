@@ -94,7 +94,11 @@ fun LocationDetailsScreen(
             text = { Text("Are you sure you want to delete this stop?") },
             confirmButton = {
                 TextButton(
-                    onClick = { showDeleteDialog = false }
+                    onClick = {
+                        showDeleteDialog = false
+                        SampleTrips.deleteStop(stop.name)
+                        onBack()
+                    }
                 ) {
                     Text("Delete", color = Color.Red)
                 }

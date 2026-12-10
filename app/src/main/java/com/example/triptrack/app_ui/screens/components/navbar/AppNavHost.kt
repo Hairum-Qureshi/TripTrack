@@ -1,4 +1,3 @@
-
 package com.example.triptrack.app_ui.screens.components.navbar
 
 import androidx.compose.runtime.Composable
@@ -6,16 +5,18 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import com.example.triptrack.app_ui.screens.HomeScreen
-import com.example.triptrack.app_ui.screens.LocationDetailsScreen
 import com.example.triptrack.app_ui.screens.EditLocationDetailsScreen
 import com.example.triptrack.app_ui.screens.EditTripScreen
-import com.example.triptrack.app_ui.screens.TripDetailsScreen
+import com.example.triptrack.app_ui.screens.HomeScreen
+import com.example.triptrack.app_ui.screens.LocationDetailsScreen
 import com.example.triptrack.app_ui.screens.MapScreen
 import com.example.triptrack.app_ui.screens.ProfileScreen
+import com.example.triptrack.app_ui.screens.ReviewTripPathScreen
 import com.example.triptrack.app_ui.screens.SettingsScreen
 import com.example.triptrack.app_ui.screens.StartNewTrip
 import com.example.triptrack.app_ui.screens.TrackingMode
+import com.example.triptrack.app_ui.screens.TripDetailsScreen
+import com.example.triptrack.app_ui.screens.TripGalleryScreen
 import com.example.triptrack.app_ui.screens.TripsScreen
 import com.example.triptrack.enums.Destination
 
@@ -41,12 +42,39 @@ fun AppNavHost(
                 onBack = { navController.popBackStack() },
                 onEditTrip = {
                     navController.navigate("edit_trip_details/$tripName")
+                },
+                onViewGallery = {
+                    navController.navigate("trip_gallery/$tripName")
+                },
+                onReviewPath = {
+                    navController.navigate("review_trip_path/$tripName")
                 }
             )
         }
 
-        composable("edit_trip_details/{tripName}") {
+        composable("review_trip_path/{tripName}") { backStackEntry ->
+            val tripName = backStackEntry.arguments?.getString("tripName") ?: ""
+            ReviewTripPathScreen(
+                tripName = tripName,
+                onBack = { navController.popBackStack() },
+                onLocationClick = { locationName ->
+                    navController.navigate("location_details/$locationName")
+                }
+            )
+        }
+
+        composable("trip_gallery/{tripName}") { backStackEntry ->
+            val tripName = backStackEntry.arguments?.getString("tripName") ?: ""
+            TripGalleryScreen(
+                tripName = tripName,
+                onBack = { navController.popBackStack() }
+            )
+        }
+
+        composable("edit_trip_details/{tripName}") { backStackEntry ->
+            val tripName = backStackEntry.arguments?.getString("tripName") ?: ""
             EditTripScreen(
+                tripName = tripName,
                 onBack = { navController.popBackStack() }
             )
         }
@@ -62,8 +90,10 @@ fun AppNavHost(
             )
         }
 
-        composable("edit_location_details/{locationName}") {
+        composable("edit_location_details/{locationName}") { backStackEntry ->
+            val locationName = backStackEntry.arguments?.getString("locationName") ?: ""
             EditLocationDetailsScreen(
+                locationName = locationName,
                 onBack = { navController.popBackStack() }
             )
         }
@@ -77,8 +107,6 @@ fun AppNavHost(
                 tripName = tripName
             )
         }
-
-
 
         Destination.entries.forEach { destination ->
             composable(destination.route) {

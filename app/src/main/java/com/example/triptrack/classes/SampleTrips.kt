@@ -77,6 +77,13 @@ object SampleTrips {
                     longitude = -75.1500,
                     stopId = null,
                     caption = "Schuylkill River"
+                ),
+                TripPhoto(
+                    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQiz_W3fLh3d9BYnobShkApFOG5f7TL-N1CVlv4aXjK7EWk8oX-MhOV1t0d&s=10",
+                    latitude = 39.9655,
+                    longitude = -75.1815,
+                    stopId = null,
+                    caption = "Museum of Art"
                 )
             )
         ),

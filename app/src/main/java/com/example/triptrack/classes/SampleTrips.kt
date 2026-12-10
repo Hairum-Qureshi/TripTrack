@@ -50,6 +50,20 @@ object SampleTrips {
                     longitude = -75.1500,
                     stopId = null,
                     caption = "Philadelphia Downtown"
+                ),
+                TripPhoto(
+                    sourceString = "https://images.unsplash.com/photo-1618312776768-c5926372a2f5?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+                    latitude = 39.9489,
+                    longitude = -75.1500,
+                    stopId = null,
+                    caption = "Love Sign"
+                ),
+                TripPhoto(
+                    sourceString = "https://images.unsplash.com/photo-1544295699-624f04212074?q=80&w=1632&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+                    latitude = 39.9489,
+                    longitude = -75.1500,
+                    stopId = null,
+                    caption = "Schuylkill River"
                 )
             )
         ),

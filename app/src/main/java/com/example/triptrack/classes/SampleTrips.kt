@@ -25,8 +25,8 @@ object SampleTrips {
                     duration = 2.hours,
                     latitude = 39.9489,
                     longitude = -75.1500,
-                    note = "Birthplace of the United States Declaration of Independence.",
-                    photos = listOf("https://images.unsplash.com/photo-1569974498991-d3c12a504f95")
+                    note = "awesome looking building.",
+                    photos = listOf("https://plus.unsplash.com/premium_photo-1697729447666-c39f50d595ea?q=80&w=1171&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D")
                 ),
                 TripStop(
                     name = "Liberty Bell",
@@ -36,8 +36,8 @@ object SampleTrips {
                     duration = 1.hours,
                     latitude = 39.9496,
                     longitude = -75.1503,
-                    note = "Famous symbol of American liberty.",
-                    photos = listOf("https://images.unsplash.com/photo-1548625361-18da13e8b093")
+                    note = "liberty bell i saw.",
+                    photos = listOf("https://images.unsplash.com/photo-1719238804704-0322e8f06893?q=80&w=880&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D")
                 ),
                 TripStop(
                     name = "Reading Terminal Market",
@@ -47,8 +47,8 @@ object SampleTrips {
                     duration = 2.hours,
                     latitude = 39.9533,
                     longitude = -75.1592,
-                    note = "Historic public market with amazing food.",
-                    photos = listOf("https://images.unsplash.com/photo-1517248135467-4c7edcad34c4")
+                    note = "amazing food.",
+                    photos = listOf("https://images.unsplash.com/photo-1615040757977-09b7e573f977?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D")
                 )
             ),
             gpss = listOf(

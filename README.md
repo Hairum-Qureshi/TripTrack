@@ -1,30 +1,90 @@
+
 # TripTrack
 
 ## Project Description
 
-TripTrack is an app designed to streamline a user's trips and collection of stops and pictures. The goals are to prioritize logging the user's location, allowing them to add media and notes to locations that they visited without the user having to initiate a save during the experience. TripTrack will monitor a users trip once the have started it, saving location that they stopped and pictures until they stop the trip. Users will be able to locate and review previously recorded trips that they have taken with TripTrack, and personalize the recorded locations with memories.
+TripTrack is an Android application developed for CISC 482:
+Human-Computer Interaction at the University of Delaware.
+
+The app helps users keep track of their trips, record visited
+locations, and organize travel memories in one place. Users can
+review previous trips and personalize their recorded locations
+with photos and written notes.
+
+## Main Features
+
+- Start, monitor, and end a trip.
+- View recorded stops and trip information.
+- Search and filter previously recorded trips.
+- Review trip routes and locations on a map.
+- Add photos and notes to recorded locations.
+- Browse trip memories through a photo gallery.
+- View profile information and travel milestones.
+- Customize tracking, display, and storage preferences.
+
+## Core Tasks
+
+### Task 1: Start and Track a Trip
+Users can start a new trip, monitor their progress, review
+recorded stops, and end the trip.
+
+### Task 2: Review Previous Trips
+Users can browse, search, and filter previous trips and
+review their recorded locations and trip details.
+
+### Task 3: Personalize Travel Memories
+Users can attach photos and written notes to recorded
+locations and review their memories through the gallery.
+
+## Technologies Used
+
+- Kotlin
+- Jetpack Compose
+- Material 3
+- Android Studio
+- Compose Navigation
+- Git and GitHub
 
 ## How to Run TripTrack
 
+1. Install Android Studio.
+2. Clone the repository:
 
+   git clone https://github.com/Hairum-Qureshi/TripTrack.git
 
-# PROJECT REQUIREMENTS (DELETE BEFORE FINAL SUBMISSION)
+3. Open the TripTrack project in Android Studio.
+4. Allow Gradle to finish syncing.
+5. Create or select an Android emulator, or connect an
+   Android device.
+6. Click the Run button to build and launch the application.
+7. Grant any necessary permissions when prompted.
 
-### BY DEC 7 IN CLASS
-- 2/3 tasks mostly implemented - enough to show off functionality in group critiques
-- updated README with instructions on how to run
-- 1 code commit from each team member
-- main goal: develop and implemet Figma prototypes
-- RECALL: 3 tasks
-    1. Start, monitor, and tracking a trip
-        - location should be recorded after user remains in area for certain duration, ex: 10-15 mins
-    2. Locate and review a previously recorded trip
-        - retrieving past trip and understanding info recorded in trip
-        - focus of home screen should be seeing these trips
-        - trips should be searchable by name, date, or locaition (maybe all 3)
-    3. Personalize a recorded location with memories
-        - user has ability to attach photograph or written note to location or trip
-        - triptrack should be able to use pic metadata to guess image association with place user stopped
-        - users should be able to add info manually
-        - asks users their preference on photo access and privacy
-        - maintains collection of travel memories
+Sample images and a GPX route are included in the
+repository for prototype demonstrations.
+
+## Team Members
+
+- Baseer Sharief
+- Hairum Qureshi
+- Jessica Cunningham
+- Magnus Culley
+
+## Prototype Limitations
+
+TripTrack is an interactive academic prototype. Some
+features use sample data, and uploaded photos may only
+remain available during the current application session.
+
+## References
+
+- Android Developer Documentation:
+  https://developer.android.com/
+
+- Jetpack Compose:
+  https://developer.android.com/develop/ui/compose
+
+- Compose Navigation:
+  https://developer.android.com/develop/ui/compose/navigation
+
+- Material Design 3:
+  https://m3.material.io/

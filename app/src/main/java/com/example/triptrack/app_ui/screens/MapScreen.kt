@@ -18,9 +18,10 @@ import androidx.compose.runtime.*
 import androidx.navigation.NavController
 import androidx.activity.compose.BackHandler
 import com.example.triptrack.app_ui.screens.components.TravelMapOverlay
+import com.example.triptrack.classes.SampleTrips
+
 @Composable
-fun MapScreen(navController: NavController
-) {
+fun MapScreen(navController: NavController) {
 
     var selectedLocation by remember {
         mutableStateOf<String?>(null)
@@ -30,13 +31,19 @@ fun MapScreen(navController: NavController
         selectedLocation = null
     }
 
-    val locationToTrip = mapOf(
-        "Philadelphia, PA, United States" to "Philadelphia Trip",
-        "Boston, MA, United States" to "Boston Trip",
-        "New York, NY, United States" to "New York Trip",
-        "Baltimore, MD, United States" to "Baltimore Trip",
-        "Washington, D.C., United States" to "Washington DC Trip"
-    )
+    val trips = SampleTrips.trips
+
+    val locationToTrip = remember(trips) {
+        mapOf(
+            "Philadelphia, PA, United States" to "Philadelphia Trip",
+            "Boston, MA, United States" to "Boston Trip",
+            "New York, NY, United States" to "New York Trip",
+            "Baltimore, MD, United States" to "Baltimore Trip",
+            "Washington, D.C., United States" to "Washington DC Trip"
+        )
+    }
+
+    val totalPlaces = remember(trips) { trips.sumOf { it.stops.size } }
 
     Box(
         modifier = Modifier
@@ -71,7 +78,7 @@ fun MapScreen(navController: NavController
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    TravelStat("5 Places")
+                    TravelStat("$totalPlaces Places")
                     TravelStat("99+ Photos")
                     TravelStat("1 Country")
                 }

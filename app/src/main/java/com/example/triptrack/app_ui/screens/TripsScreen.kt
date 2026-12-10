@@ -16,15 +16,18 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
 import com.example.triptrack.classes.SampleTrips
 import com.example.triptrack.classes.Trip
 
@@ -226,6 +229,9 @@ fun TripsScreen(
         ) {
             items(filteredTrips) { tripItem ->
 
+                val tripPhotoUrl = tripItem.photos.firstOrNull()?.sourceString
+                    ?: tripItem.stops.firstNotNullOfOrNull { it.photos.firstOrNull() }
+
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -236,9 +242,20 @@ fun TripsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
 
-                    TripImagePlaceholder(
-                        modifier = Modifier.size(78.dp)
-                    )
+                    if (tripPhotoUrl != null) {
+                        AsyncImage(
+                            model = tripPhotoUrl,
+                            contentDescription = tripItem.name,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(78.dp)
+                                .clip(RoundedCornerShape(6.dp))
+                        )
+                    } else {
+                        TripImagePlaceholder(
+                            modifier = Modifier.size(78.dp)
+                        )
+                    }
 
                     Column(
                         modifier = Modifier
@@ -339,6 +356,9 @@ private fun SavedTripDetails(
 
             items(trip.stops) { stop ->
 
+                val stopPhotoUrl = stop.photos.firstOrNull()
+                    ?: trip.photos.firstOrNull()?.sourceString
+
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -347,9 +367,20 @@ private fun SavedTripDetails(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
 
-                    TripImagePlaceholder(
-                        modifier = Modifier.size(64.dp)
-                    )
+                    if (stopPhotoUrl != null) {
+                        AsyncImage(
+                            model = stopPhotoUrl,
+                            contentDescription = stop.name,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(64.dp)
+                                .clip(RoundedCornerShape(6.dp))
+                        )
+                    } else {
+                        TripImagePlaceholder(
+                            modifier = Modifier.size(64.dp)
+                        )
+                    }
 
                     Text(
                         text = stop.name,

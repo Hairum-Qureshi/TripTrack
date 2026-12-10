@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,11 +20,16 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DateRangePicker
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,7 +45,12 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.triptrack.classes.SampleTrips
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditTripScreen(
     modifier: Modifier = Modifier,
@@ -56,7 +67,29 @@ fun EditTripScreen(
 
     var tripNameInput by remember(existingTrip) { mutableStateOf(existingTrip.name) }
     var locationInput by remember(existingTrip) { mutableStateOf(existingTrip.location) }
-    var dateInput by remember(existingTrip) { mutableStateOf(existingTrip.formattedDate) }
+
+    var selectedStartDateMillis by remember(existingTrip) { mutableStateOf(existingTrip.startTime) }
+    var selectedEndDateMillis by remember(existingTrip) { mutableStateOf<Long?>(existingTrip.endTime) }
+
+    var showDatePickerDialog by remember { mutableStateOf(false) }
+
+    val dateRangePickerState = rememberDateRangePickerState(
+        initialSelectedStartDateMillis = selectedStartDateMillis,
+        initialSelectedEndDateMillis = selectedEndDateMillis
+    )
+
+    val formattedDateText = remember(selectedStartDateMillis, selectedEndDateMillis) {
+        val sdf = SimpleDateFormat("MMM. d, yyyy", Locale.US)
+        sdf.timeZone = TimeZone.getTimeZone("UTC")
+        val startStr = sdf.format(Date(selectedStartDateMillis))
+        val end = selectedEndDateMillis
+        if (end != null && end != selectedStartDateMillis) {
+            val endStr = sdf.format(Date(end))
+            "$startStr - $endStr"
+        } else {
+            startStr
+        }
+    }
 
     Column(
         modifier = modifier
@@ -166,31 +199,30 @@ fun EditTripScreen(
                 )
             }
 
-            // Field: Date
+            // Field: Date Range Picker
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = "Date:",
+                    text = "Trip Dates (Start - End):",
                     fontSize = 14.sp,
                     color = Color.DarkGray
                 )
-                OutlinedTextField(
-                    value = dateInput,
-                    onValueChange = { dateInput = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(8.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color.LightGray,
-                        unfocusedBorderColor = Color.LightGray
-                    ),
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(
-                        onDone = {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .border(1.dp, Color.LightGray, RoundedCornerShape(8.dp))
+                        .clickable {
                             keyboardController?.hide()
                             focusManager.clearFocus()
+                            showDatePickerDialog = true
                         }
+                        .padding(horizontal = 16.dp, vertical = 14.dp)
+                ) {
+                    Text(
+                        text = formattedDateText,
+                        fontSize = 16.sp,
+                        color = Color.Black
                     )
-                )
+                }
             }
 
             Spacer(modifier = Modifier.height(10.dp))
@@ -206,7 +238,9 @@ fun EditTripScreen(
                         SampleTrips.updateTrip(
                             oldName = tripName,
                             newName = tripNameInput,
-                            newLocation = locationInput
+                            newLocation = locationInput,
+                            newStartTime = selectedStartDateMillis,
+                            newEndTime = selectedEndDateMillis
                         )
                         onBack()
                     }
@@ -244,5 +278,39 @@ fun EditTripScreen(
         }
 
         Spacer(modifier = Modifier.height(10.dp))
+    }
+
+    if (showDatePickerDialog) {
+        DatePickerDialog(
+            onDismissRequest = { showDatePickerDialog = false },
+            confirmButton = {
+                TextButton(
+                    enabled = dateRangePickerState.selectedStartDateMillis != null,
+                    onClick = {
+                        val start = dateRangePickerState.selectedStartDateMillis
+                        val end = dateRangePickerState.selectedEndDateMillis
+                        if (start != null) {
+                            selectedStartDateMillis = start
+                            selectedEndDateMillis = end
+                        }
+                        showDatePickerDialog = false
+                    }
+                ) {
+                    Text("OK", color = ICON_PURPLE, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDatePickerDialog = false }) {
+                    Text("Cancel", color = Color.Gray)
+                }
+            }
+        ) {
+            DateRangePicker(
+                state = dateRangePickerState,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(450.dp)
+            )
+        }
     }
 }

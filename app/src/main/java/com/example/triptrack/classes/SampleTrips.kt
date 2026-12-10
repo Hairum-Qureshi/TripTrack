@@ -239,12 +239,22 @@ object SampleTrips {
         )
     )
 
-    fun updateTrip(oldName: String, newName: String, newLocation: String) {
+    fun updateTrip(
+        oldName: String,
+        newName: String,
+        newLocation: String,
+        newStartTime: Long? = null,
+        newEndTime: Long? = null
+    ) {
         val index = trips.indexOfFirst { it.name.equals(oldName, ignoreCase = true) }
         if (index != -1) {
             val trip = trips[index]
             trip.name = newName
             trip.location = newLocation
+            if (newStartTime != null) {
+                trip.startTime = newStartTime
+            }
+            trip.endTime = newEndTime
             trips[index] = trip // Triggers Compose list recomposition
         }
     }

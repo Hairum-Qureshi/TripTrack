@@ -2,6 +2,7 @@ package com.example.triptrack.app_ui.screens
 
 import android.net.Uri
 import android.Manifest
+import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -13,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -32,7 +34,15 @@ data class RecordedStopData(
     val number: Int,
     val time: String,
     val location: String,
-    val duration: Int
+    val duration: Int,
+    val triggerMillis: Long = 0L
+)
+
+private val allCampusStops = listOf(
+    RecordedStopData(1, "11:30am", "Gore Hall", 3, triggerMillis = 3_000L),
+    RecordedStopData(2, "12:34pm", "Purnell Hall", 4, triggerMillis = 12_000L),
+    RecordedStopData(3, "1:14pm", "Smith Hall", 9, triggerMillis = 21_000L),
+    RecordedStopData(4, "1:29pm", "Kirkbride Hall", 11, triggerMillis = 30_000L)
 )
 
 @Composable
@@ -60,30 +70,26 @@ fun TrackingMode(
         mutableStateOf(false)
     }
 
+    val trackingStartTimeMillis by rememberSaveable {
+        mutableLongStateOf(SystemClock.elapsedRealtime())
+    }
+
     var recordedStops by remember {
         mutableStateOf(listOf<RecordedStopData>())
     }
 
-    // Progressively reveal campus stops matching the 5x GPX emulator playback timing
-    LaunchedEffect(Unit) {
-        // 1. Waiting for Gore Hall (3s at 5x playback)
-        delay(3000)
-        recordedStops = recordedStops + RecordedStopData(1, "11:30am", "Gore Hall", 3)
-
-        // 2. Walking to Purnell Hall (9s at 5x playback)
-        delay(9000)
-        recordedStops = recordedStops + RecordedStopData(2, "12:34pm", "Purnell Hall", 4)
-
-        // 3. Walking to Smith Hall (9s at 5x playback)
-        delay(9000)
-        recordedStops = recordedStops + RecordedStopData(3, "1:14pm", "Smith Hall", 9)
-
-        // 4. Walking to Kirkbride Hall (9s at 5x playback)
-        delay(9000)
-        recordedStops = recordedStops + RecordedStopData(4, "1:29pm", "Kirkbride Hall", 11)
+    LaunchedEffect(trackingStartTimeMillis) {
+        while (true) {
+            val elapsed = SystemClock.elapsedRealtime() - trackingStartTimeMillis
+            recordedStops = allCampusStops.filter { it.triggerMillis <= elapsed }
+            delay(500)
+        }
     }
 
-    val recordedTime = Timer(isPaused = showEndTrip)
+    val recordedTime = Timer(
+        isPaused = showEndTrip,
+        startTimeMillis = trackingStartTimeMillis
+    )
 
     val recordedLocations = recordedStops.map { it.location }
     val visitingMinutes = recordedStops.sumOf { it.duration }

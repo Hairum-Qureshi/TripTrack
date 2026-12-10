@@ -215,7 +215,10 @@ fun TripSpotlightFeed(
 fun FriendsTripsFeed(
     modifier: Modifier = Modifier
 ) {
-    val trips = SampleTrips.trips.take(3)
+    // Only display fixed sample trips belonging to friends (never user's new trips)
+    val friendTrips = remember(SampleTrips.trips) {
+        SampleTrips.trips.filter { it.id in setOf(2, 3, 4) }
+    }
 
     Column(
         modifier = modifier
@@ -223,7 +226,7 @@ fun FriendsTripsFeed(
             .verticalScroll(rememberScrollState())
             .padding(bottom = 8.dp)
     ) {
-        trips.forEachIndexed { index, trip ->
+        friendTrips.forEachIndexed { index, trip ->
             ElevatedCard(
                 elevation = CardDefaults.cardElevation(
                     defaultElevation = 6.dp

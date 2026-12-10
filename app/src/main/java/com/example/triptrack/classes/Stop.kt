@@ -2,12 +2,12 @@ package com.example.triptrack.classes
 
 import kotlin.time.Duration
 
-class TripStop(
-    val name: String,
-    val address: String? = null,
-    val arrivalTime: Long,
-    val departureTime: Long? = null,
-    val duration: Duration,
-    val note: String = "",
-    val photos: List<String> = emptyList()
+data class TripStop(
+    var name: String,
+    var address: String? = null,
+    var arrivalTime: Long,
+    var departureTime: Long? = null,
+    var duration: Duration,
+    var note: String = "",
+    var photos: List<String> = emptyList()
 )

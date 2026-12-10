@@ -1,5 +1,5 @@
 package com.example.triptrack.classes
 
-class TripGPS (
-    val data: Int
+data class TripGPS(
+    var data: Int
 )

@@ -26,6 +26,14 @@ import com.example.triptrack.app_ui.screens.components.TripStop
 import com.example.triptrack.app_ui.screens.components.WaitingForStop
 import com.example.triptrack.app_ui.screens.components.Timer
 import com.example.triptrack.enums.Destination
+import kotlinx.coroutines.delay
+
+data class RecordedStopData(
+    val number: Int,
+    val time: String,
+    val location: String,
+    val duration: Int
+)
 
 @Composable
 fun TrackingMode(
@@ -52,14 +60,33 @@ fun TrackingMode(
         mutableStateOf(false)
     }
 
+    var recordedStops by remember {
+        mutableStateOf(listOf<RecordedStopData>())
+    }
+
+    // Progressively reveal campus stops matching the 5x GPX emulator playback timing
+    LaunchedEffect(Unit) {
+        // 1. Waiting for Gore Hall (3s at 5x playback)
+        delay(3000)
+        recordedStops = recordedStops + RecordedStopData(1, "11:30am", "Gore Hall", 3)
+
+        // 2. Walking to Purnell Hall (9s at 5x playback)
+        delay(9000)
+        recordedStops = recordedStops + RecordedStopData(2, "12:34pm", "Purnell Hall", 4)
+
+        // 3. Walking to Smith Hall (9s at 5x playback)
+        delay(9000)
+        recordedStops = recordedStops + RecordedStopData(3, "1:14pm", "Smith Hall", 9)
+
+        // 4. Walking to Kirkbride Hall (9s at 5x playback)
+        delay(9000)
+        recordedStops = recordedStops + RecordedStopData(4, "1:29pm", "Kirkbride Hall", 11)
+    }
+
     val recordedTime = Timer(isPaused = showEndTrip)
 
-    val recordedLocations = listOf(
-        "Independence Hall",
-        "Museum of Art"
-    )
-
-    val visitingMinutes = 40 + 160
+    val recordedLocations = recordedStops.map { it.location }
+    val visitingMinutes = recordedStops.sumOf { it.duration }
 
     BackHandler(enabled = showEndTrip) {
         showEndTrip = false
@@ -141,25 +168,17 @@ fun TrackingMode(
                 .padding(top = 24.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            TripStop(
-                number = 1,
-                time = "10:20am",
-                location = "Independence Hall",
-                duration = 40,
-                onClick = {
-                    navController.navigate("location_details/${Uri.encode("Independence Hall")}")
-                }
-            )
-
-            TripStop(
-                number = 2,
-                time = "12:30pm",
-                location = "Museum of Art",
-                duration = 160,
-                onClick = {
-                    navController.navigate("location_details/${Uri.encode("Museum of Art")}")
-                }
-            )
+            recordedStops.forEach { stop ->
+                TripStop(
+                    number = stop.number,
+                    time = stop.time,
+                    location = stop.location,
+                    duration = stop.duration,
+                    onClick = {
+                        navController.navigate("location_details/${Uri.encode(stop.location)}")
+                    }
+                )
+            }
 
             WaitingForStop()
         }

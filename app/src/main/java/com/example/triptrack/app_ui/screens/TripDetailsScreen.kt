@@ -67,7 +67,11 @@ fun TripDetailsScreen(
             text = { Text("Are you sure you want to delete this trip?") },
             confirmButton = {
                 TextButton(
-                    onClick = { showDeleteDialog = false }
+                    onClick = {
+                        showDeleteDialog = false
+                        SampleTrips.deleteTrip(trip.name)
+                        onBack()
+                    }
                 ) {
                     Text("Delete", color = Color.Red)
                 }

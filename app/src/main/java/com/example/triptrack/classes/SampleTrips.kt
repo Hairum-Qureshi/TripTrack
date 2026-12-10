@@ -1,10 +1,11 @@
 package com.example.triptrack.classes
 
+import androidx.compose.runtime.mutableStateListOf
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 
 object SampleTrips {
-    val trips: List<Trip> = listOf(
+    val trips = mutableStateListOf<Trip>(
         Trip(
             id = 1,
             name = "Philly Trip",
@@ -237,4 +238,42 @@ object SampleTrips {
             )
         )
     )
+
+    fun updateTrip(oldName: String, newName: String, newLocation: String) {
+        val index = trips.indexOfFirst { it.name.equals(oldName, ignoreCase = true) }
+        if (index != -1) {
+            val trip = trips[index]
+            trip.name = newName
+            trip.location = newLocation
+            trips[index] = trip // Triggers Compose list recomposition
+        }
+    }
+
+    fun deleteTrip(tripName: String) {
+        trips.removeAll { it.name.equals(tripName, ignoreCase = true) }
+    }
+
+    fun updateStop(oldStopName: String, newStopName: String, newAddress: String?, newNote: String) {
+        for (i in trips.indices) {
+            val stop = trips[i].stops.find { it.name.equals(oldStopName, ignoreCase = true) }
+            if (stop != null) {
+                stop.name = newStopName
+                stop.address = newAddress
+                stop.note = newNote
+                trips[i] = trips[i] // Triggers Compose list recomposition
+                break
+            }
+        }
+    }
+
+    fun deleteStop(stopName: String) {
+        for (i in trips.indices) {
+            val trip = trips[i]
+            if (trip.stops.any { it.name.equals(stopName, ignoreCase = true) }) {
+                val updatedStops = trip.stops.filterNot { it.name.equals(stopName, ignoreCase = true) }
+                trips[i] = trip.copy(stops = updatedStops)
+                break
+            }
+        }
+    }
 }

@@ -38,18 +38,25 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.triptrack.classes.SampleTrips
 
 @Composable
 fun EditTripScreen(
     modifier: Modifier = Modifier,
+    tripName: String = "Philly Trip",
     onBack: () -> Unit = {}
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
 
-    var tripName by remember { mutableStateOf("Philly Trip") }
-    var location by remember { mutableStateOf("Philadelphia, PA") }
-    var date by remember { mutableStateOf("November 10th, 2026") }
+    val existingTrip = remember(tripName) {
+        SampleTrips.trips.find { it.name.equals(tripName, ignoreCase = true) }
+            ?: SampleTrips.trips.first()
+    }
+
+    var tripNameInput by remember(existingTrip) { mutableStateOf(existingTrip.name) }
+    var locationInput by remember(existingTrip) { mutableStateOf(existingTrip.location) }
+    var dateInput by remember(existingTrip) { mutableStateOf(existingTrip.formattedDate) }
 
     Column(
         modifier = modifier
@@ -90,7 +97,7 @@ fun EditTripScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "Editing Details for \"$tripName\"",
+                text = "Editing Details for \"${existingTrip.name}\"",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.Black
@@ -113,8 +120,8 @@ fun EditTripScreen(
                     color = Color.DarkGray
                 )
                 OutlinedTextField(
-                    value = tripName,
-                    onValueChange = { tripName = it },
+                    value = tripNameInput,
+                    onValueChange = { tripNameInput = it },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(8.dp),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -140,8 +147,8 @@ fun EditTripScreen(
                     color = Color.DarkGray
                 )
                 OutlinedTextField(
-                    value = location,
-                    onValueChange = { location = it },
+                    value = locationInput,
+                    onValueChange = { locationInput = it },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(8.dp),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -167,8 +174,8 @@ fun EditTripScreen(
                     color = Color.DarkGray
                 )
                 OutlinedTextField(
-                    value = date,
-                    onValueChange = { date = it },
+                    value = dateInput,
+                    onValueChange = { dateInput = it },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(8.dp),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -196,6 +203,11 @@ fun EditTripScreen(
                     .clickable {
                         keyboardController?.hide()
                         focusManager.clearFocus()
+                        SampleTrips.updateTrip(
+                            oldName = tripName,
+                            newName = tripNameInput,
+                            newLocation = locationInput
+                        )
                         onBack()
                     }
                     .padding(vertical = 14.dp),

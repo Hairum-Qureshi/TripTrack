@@ -45,8 +45,10 @@ fun AppNavHost(
             )
         }
 
-        composable("edit_trip_details/{tripName}") {
+        composable("edit_trip_details/{tripName}") { backStackEntry ->
+            val tripName = backStackEntry.arguments?.getString("tripName") ?: ""
             EditTripScreen(
+                tripName = tripName,
                 onBack = { navController.popBackStack() }
             )
         }
@@ -62,8 +64,10 @@ fun AppNavHost(
             )
         }
 
-        composable("edit_location_details/{locationName}") {
+        composable("edit_location_details/{locationName}") { backStackEntry ->
+            val locationName = backStackEntry.arguments?.getString("locationName") ?: ""
             EditLocationDetailsScreen(
+                locationName = locationName,
                 onBack = { navController.popBackStack() }
             )
         }

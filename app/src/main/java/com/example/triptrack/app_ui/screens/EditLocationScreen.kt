@@ -12,9 +12,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
@@ -36,29 +38,55 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.triptrack.classes.SampleTrips
+import com.example.triptrack.classes.TripStop
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
 fun EditLocationDetailsScreen(
     modifier: Modifier = Modifier,
+    locationName: String = "Independence Hall",
     onBack: () -> Unit = {}
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
 
-    var locationName by remember { mutableStateOf("Independence Hall Philadelphia, PA") }
-    var tag by remember { mutableStateOf("Philadelphia") }
-    var time by remember { mutableStateOf("10:20 AM") }
-    var note by remember {
-        mutableStateOf(
-            "I had a really nice time at Independence Hall. I managed to learn a lot about its history which I’m really passionate about."
+    val (existingStop, existingTrip) = remember(locationName) {
+        for (t in SampleTrips.trips) {
+            val s = t.stops.find { it.name.equals(locationName, ignoreCase = true) }
+            if (s != null) return@remember Pair(s, t)
+        }
+        val firstTrip = SampleTrips.trips.first()
+        Pair(
+            firstTrip.stops.firstOrNull() ?: TripStop(
+                name = locationName,
+                arrivalTime = System.currentTimeMillis(),
+                duration = kotlin.time.Duration.ZERO
+            ),
+            firstTrip
         )
     }
+
+    val formattedTime = remember(existingStop.arrivalTime) {
+        if (existingStop.arrivalTime > 0) {
+            val sdf = SimpleDateFormat("h:mm a", Locale.US)
+            sdf.format(Date(existingStop.arrivalTime))
+        } else "10:20 AM"
+    }
+
+    var stopNameInput by remember(existingStop) { mutableStateOf(existingStop.name) }
+    var tagInput by remember(existingStop) { mutableStateOf(existingStop.address ?: existingTrip.name) }
+    var timeInput by remember(existingStop) { mutableStateOf(formattedTime) }
+    var noteInput by remember(existingStop) { mutableStateOf(existingStop.note) }
 
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(Color.White)
-            .padding(horizontal = 20.dp, vertical = 10.dp) ,
+            .padding(horizontal = 20.dp, vertical = 10.dp)
+            .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Row( // Header
@@ -91,7 +119,7 @@ fun EditLocationDetailsScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "Editing Details for Independence Hall",
+                text = "Editing Details for ${existingStop.name}",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.Black
@@ -113,8 +141,8 @@ fun EditLocationDetailsScreen(
                     color = Color.DarkGray
                 )
                 OutlinedTextField(
-                    value = locationName,
-                    onValueChange = { locationName = it },
+                    value = stopNameInput,
+                    onValueChange = { stopNameInput = it },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(8.dp),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -134,13 +162,13 @@ fun EditLocationDetailsScreen(
 
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = "Tag:",
+                    text = "Tag / Address:",
                     fontSize = 14.sp,
                     color = Color.DarkGray
                 )
                 OutlinedTextField(
-                    value = tag,
-                    onValueChange = { tag = it },
+                    value = tagInput,
+                    onValueChange = { tagInput = it },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(8.dp),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -166,8 +194,8 @@ fun EditLocationDetailsScreen(
                     color = Color.DarkGray
                 )
                 OutlinedTextField(
-                    value = time,
-                    onValueChange = { time = it },
+                    value = timeInput,
+                    onValueChange = { timeInput = it },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(8.dp),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -193,8 +221,8 @@ fun EditLocationDetailsScreen(
                     color = Color.DarkGray
                 )
                 OutlinedTextField(
-                    value = note,
-                    onValueChange = { note = it },
+                    value = noteInput,
+                    onValueChange = { noteInput = it },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(110.dp),
@@ -224,6 +252,12 @@ fun EditLocationDetailsScreen(
                     .clickable {
                         keyboardController?.hide()
                         focusManager.clearFocus()
+                        SampleTrips.updateStop(
+                            oldStopName = locationName,
+                            newStopName = stopNameInput,
+                            newAddress = tagInput,
+                            newNote = noteInput
+                        )
                         onBack()
                     }
                     .padding(vertical = 14.dp),

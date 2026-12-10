@@ -1,7 +1,16 @@
+
 package com.example.triptrack.app_ui.screens
 
 import android.net.Uri
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.location.LocationListener
+import android.location.LocationManager
+import android.os.SystemClock
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -10,19 +19,69 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import androidx.navigation.NavController
 import com.example.triptrack.app_ui.screens.components.AnimatedWalkingPerson
 import com.example.triptrack.app_ui.screens.components.TripStop
 import com.example.triptrack.app_ui.screens.components.WaitingForStop
 import com.example.triptrack.app_ui.screens.components.Timer
 import com.example.triptrack.enums.Destination
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import kotlin.math.abs
+
+data class Coords(
+    val lat: Double,
+    val long: Double
+)
+
+data class RecordedStopData(
+    val number: Int,
+    val time: String,
+    val location: String,
+    val duration: Int
+)
+
+private val RecordedStopsSaver = listSaver<SnapshotStateList<RecordedStopData>, List<Any>>(
+    save = { stateList ->
+        stateList.map { stop ->
+            listOf(stop.number, stop.time, stop.location, stop.duration)
+        }
+    },
+    restore = { savedList ->
+        val snapshotList = mutableStateListOf<RecordedStopData>()
+        savedList.forEach { item ->
+            snapshotList.add(
+                RecordedStopData(
+                    number = item[0] as Int,
+                    time = item[1] as String,
+                    location = item[2] as String,
+                    duration = item[3] as Int
+                )
+            )
+        }
+        snapshotList
+    }
+)
+
+private val coordsToStopNames = mapOf<Coords, String>(
+    Coords(39.680696584813376, -75.75304218976858) to "Gore Hall",
+    Coords(39.680625398838075, -75.75540970141428) to "Purnell Hall",
+    Coords(39.68081531138204, -75.75426171602537) to "Smith Hall",
+    Coords(39.68146625200959, -75.75426524830945) to "Kirkbride Hall"
+)
 
 @Composable
 fun TrackingMode(
@@ -32,152 +91,264 @@ fun TrackingMode(
     val purple = Color(0xFF4F378B)
     val lightPurple = Color(0xFFE8DEF8)
 
-    var showEndTrip by remember {
+    val context = LocalContext.current
+
+    var showEndTrip by rememberSaveable {
         mutableStateOf(false)
     }
 
-    val recordedTime = Timer(isPaused = showEndTrip)
+    val trackingStartTimeMillis by rememberSaveable {
+        mutableLongStateOf(SystemClock.elapsedRealtime())
+    }
 
-    val recordedLocations = listOf(
-        "Independence Hall",
-        "Museum of Art"
+    val recordedStops = rememberSaveable(saver = RecordedStopsSaver) {
+        mutableStateListOf<RecordedStopData>()
+    }
+
+    val recordedTime = Timer(
+        isPaused = showEndTrip,
+        startTimeMillis = trackingStartTimeMillis
     )
 
-    val visitingMinutes = 40 + 160
+    var currentStopName by rememberSaveable {
+        mutableStateOf<String?>(null)
+    }
 
-    BackHandler(enabled = showEndTrip) {
-        showEndTrip = false
+    var arrivalTime by rememberSaveable {
+        mutableLongStateOf(0L)
+    }
+
+    val locationManager = remember {
+        context.getSystemService(Context.LOCATION_SERVICE)
+                as LocationManager
+    }
+
+    var latitude by rememberSaveable {
+        mutableDoubleStateOf(0.0)
+    }
+
+    var longitude by rememberSaveable {
+        mutableDoubleStateOf(0.0)
+    }
+
+    var hasPermission by remember {
+        mutableStateOf(
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+        )
+    }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        hasPermission =
+            permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true
+    }
+
+    LaunchedEffect(Unit) {
+        if (!hasPermission) {
+            permissionLauncher.launch(
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                )
+            )
+        }
+    }
+
+    DisposableEffect(hasPermission, showEndTrip) {
+
+        val listener = LocationListener { location ->
+
+            latitude = location.latitude
+            longitude = location.longitude
+
+            val currentTime = location.time
+
+            val stopName = coordsToStopNames.entries.find { (coords, _) ->
+                abs(coords.lat - latitude) <= 0.0001 &&
+                        abs(coords.long - longitude) <= 0.0001
+            }?.value
+
+            if (stopName != currentStopName) {
+                currentStopName = stopName
+                arrivalTime = currentTime
+
+                if (stopName != null) {
+                    val alreadyRecorded = recordedStops.any {
+                        it.location == stopName
+                    }
+
+                    if (!alreadyRecorded) {
+                        recordedStops.add(
+                            RecordedStopData(
+                                number = recordedStops.size + 1,
+                                time = SimpleDateFormat(
+                                    "h:mma",
+                                    Locale.US
+                                ).format(Date(currentTime)),
+                                location = stopName,
+                                duration = 0
+                            )
+                        )
+                    }
+                }
+            }
+
+            if (stopName != null) {
+                val durationMinutes =
+                    ((currentTime - arrivalTime) / 60000).toInt()
+
+                val index = recordedStops.indexOfFirst {
+                    it.location == stopName
+                }
+
+                if (index != -1) {
+                    recordedStops[index] = recordedStops[index].copy(
+                        duration = durationMinutes
+                    )
+                }
+            }
+        }
+
+        if (hasPermission && !showEndTrip) {
+            locationManager.requestLocationUpdates(
+                LocationManager.GPS_PROVIDER,
+                1000L,
+                0f,
+                listener
+            )
+        }
+
+        onDispose {
+            locationManager.removeUpdates(listener)
+        }
     }
 
     if (showEndTrip) {
-        EndTripScreen(
-            locations = recordedLocations,
-            recordedTime = recordedTime,
-            visitingMinutes = visitingMinutes,
-            onEndAndSave = {
-                // TODO: Save recorded trip data
+        BackHandler {
+            showEndTrip = false
+        }
 
-                navController.popBackStack(
-                    Destination.HOME.route,
-                    inclusive = false
-                )
+        EndTripScreen(
+            locations = recordedStops.map { it.location },
+            recordedTime = recordedTime,
+            visitingMinutes = recordedStops.sumOf { it.duration },
+            onEndAndSave = {
+                navController.navigate(Destination.HOME.route) {
+                    popUpTo(Destination.HOME.route) { inclusive = true }
+                }
             },
             onKeepRecording = {
                 showEndTrip = false
             }
         )
-
-        return
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 24.dp, vertical = 24.dp)
-    ) {
-        Text(
-            text = tripName,
-            fontSize = 32.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.Center
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            AnimatedWalkingPerson(
-                color = Color.Red,
-                size = 28.dp
-            )
-
-            Text(
-                text = "Tracking...",
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Medium
-            )
-
-            Spacer(modifier = Modifier.weight(1f))
-
-            Text(
-                text = recordedTime,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Medium
-            )
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        HorizontalDivider(
-            color = purple,
-            thickness = 2.dp
-        )
-
+    } else {
         Column(
             modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(top = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .fillMaxSize()
+                .padding(horizontal = 24.dp, vertical = 24.dp)
         ) {
-            TripStop(
-                number = 1,
-                time = "10:20am",
-                location = "Independence Hall",
-                duration = 40,
-                onClick = {
-                    navController.navigate("location_details/${Uri.encode("Independence Hall")}")
-                }
-            )
-
-            TripStop(
-                number = 2,
-                time = "12:30pm",
-                location = "Museum of Art",
-                duration = 160,
-                onClick = {
-                    navController.navigate("location_details/${Uri.encode("Museum of Art")}")
-                }
-            )
-
-            WaitingForStop()
-        }
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        Button(
-            onClick = {
-                showEndTrip = true
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(60.dp),
-            shape = RoundedCornerShape(18.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = lightPurple,
-                contentColor = purple
-            ),
-            elevation = ButtonDefaults.buttonElevation(
-                defaultElevation = 4.dp
-            )
-        ) {
-            Icon(
-                imageVector = Icons.Default.Close,
-                contentDescription = null
-            )
-
-            Spacer(modifier = Modifier.width(10.dp))
-
             Text(
-                text = "End Trip",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.SemiBold
+                text = tripName,
+                fontSize = 32.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center
             )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                AnimatedWalkingPerson(
+                    color = Color.Red,
+                    size = 28.dp
+                )
+
+                Text(
+                    text = "Tracking...",
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Medium
+                )
+
+                Spacer(modifier = Modifier.weight(1f))
+
+                Text(
+                    text = recordedTime,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Medium
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            HorizontalDivider(
+                color = purple,
+                thickness = 2.dp
+            )
+
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(top = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                recordedStops.forEach { stop ->
+                    TripStop(
+                        number = stop.number,
+                        time = stop.time,
+                        location = stop.location,
+                        duration = stop.duration,
+                        onClick = {
+                            navController.navigate(
+                                "location_details/${Uri.encode(stop.location)}"
+                            )
+                        }
+                    )
+                }
+
+                WaitingForStop()
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            Button(
+                onClick = {
+                    showEndTrip = true
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(60.dp),
+                shape = RoundedCornerShape(18.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = lightPurple,
+                    contentColor = purple
+                ),
+                elevation = ButtonDefaults.buttonElevation(
+                    defaultElevation = 4.dp
+                )
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = null
+                )
+
+                Spacer(modifier = Modifier.width(10.dp))
+
+                Text(
+                    text = "End Trip",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
         }
     }
 }

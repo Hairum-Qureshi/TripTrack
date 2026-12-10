@@ -203,108 +203,128 @@ fun TrackingMode(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 24.dp, vertical = 24.dp)
-    ) {
-        Text(
-            text = tripName,
-            fontSize = 32.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.Center
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            AnimatedWalkingPerson(
-                color = Color.Red,
-                size = 28.dp
-            )
-
-            Text(
-                text = "Tracking...",
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Medium
-            )
-
-            Spacer(modifier = Modifier.weight(1f))
-
-            Text(
-                text = recordedTime,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Medium
-            )
+    if (showEndTrip) {
+        BackHandler {
+            showEndTrip = false
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
-
-        HorizontalDivider(
-            color = purple,
-            thickness = 2.dp
+        EndTripScreen(
+            locations = recordedStops.map { it.location },
+            recordedTime = recordedTime,
+            visitingMinutes = recordedStops.sumOf { it.duration },
+            onEndAndSave = {
+                navController.navigate(Destination.HOME.route) {
+                    popUpTo(Destination.HOME.route) { inclusive = true }
+                }
+            },
+            onKeepRecording = {
+                showEndTrip = false
+            }
         )
-
+    } else {
         Column(
             modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(top = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .fillMaxSize()
+                .padding(horizontal = 24.dp, vertical = 24.dp)
         ) {
-            recordedStops.forEach { stop ->
-                TripStop(
-                    number = stop.number,
-                    time = stop.time,
-                    location = stop.location,
-                    duration = stop.duration,
-                    onClick = {
-                        navController.navigate(
-                            "location_details/${Uri.encode(stop.location)}"
-                        )
-                    }
+            Text(
+                text = tripName,
+                fontSize = 32.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                AnimatedWalkingPerson(
+                    color = Color.Red,
+                    size = 28.dp
+                )
+
+                Text(
+                    text = "Tracking...",
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Medium
+                )
+
+                Spacer(modifier = Modifier.weight(1f))
+
+                Text(
+                    text = recordedTime,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Medium
                 )
             }
 
-            WaitingForStop()
-        }
+            Spacer(modifier = Modifier.height(12.dp))
 
-        Spacer(modifier = Modifier.height(20.dp))
-
-        Button(
-            onClick = {
-                showEndTrip = true
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(60.dp),
-            shape = RoundedCornerShape(18.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = lightPurple,
-                contentColor = purple
-            ),
-            elevation = ButtonDefaults.buttonElevation(
-                defaultElevation = 4.dp
-            )
-        ) {
-            Icon(
-                imageVector = Icons.Default.Close,
-                contentDescription = null
+            HorizontalDivider(
+                color = purple,
+                thickness = 2.dp
             )
 
-            Spacer(modifier = Modifier.width(10.dp))
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(top = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                recordedStops.forEach { stop ->
+                    TripStop(
+                        number = stop.number,
+                        time = stop.time,
+                        location = stop.location,
+                        duration = stop.duration,
+                        onClick = {
+                            navController.navigate(
+                                "location_details/${Uri.encode(stop.location)}"
+                            )
+                        }
+                    )
+                }
 
-            Text(
-                text = "End Trip",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.SemiBold
-            )
+                WaitingForStop()
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            Button(
+                onClick = {
+                    showEndTrip = true
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(60.dp),
+                shape = RoundedCornerShape(18.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = lightPurple,
+                    contentColor = purple
+                ),
+                elevation = ButtonDefaults.buttonElevation(
+                    defaultElevation = 4.dp
+                )
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = null
+                )
+
+                Spacer(modifier = Modifier.width(10.dp))
+
+                Text(
+                    text = "End Trip",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
         }
     }
 }

@@ -2,14 +2,11 @@ package com.example.triptrack.app_ui.screens
 
 import android.net.Uri
 import android.Manifest
-import android.content.ContentUris
 import android.content.Context
 import android.content.pm.PackageManager
 import android.location.LocationListener
 import android.location.LocationManager
-import android.os.Build
 import android.os.SystemClock
-import android.provider.MediaStore
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -41,7 +38,6 @@ import com.example.triptrack.app_ui.screens.components.Timer
 import com.example.triptrack.classes.SampleTrips
 import com.example.triptrack.classes.Trip
 import com.example.triptrack.classes.TripGPS
-import com.example.triptrack.classes.TripPhoto
 import com.example.triptrack.classes.TripStop as ModelTripStop
 import com.example.triptrack.enums.Destination
 import java.text.SimpleDateFormat
@@ -116,124 +112,6 @@ private val coordsToStopNames = mapOf<Coords, String>(
     Coords(39.68146625200959, -75.75426524830945) to "Kirkbride Hall"
 )
 
-fun getPhotosTakenDuringTimeRange(
-    context: Context,
-    startTime: Long,
-    endTime: Long
-): List<String> {
-    val photoUris = mutableListOf<String>()
-
-    val mediaPerm = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        Manifest.permission.READ_MEDIA_IMAGES
-    } else {
-        Manifest.permission.READ_EXTERNAL_STORAGE
-    }
-
-    val hasMediaPermission = ContextCompat.checkSelfPermission(
-        context,
-        mediaPerm
-    ) == PackageManager.PERMISSION_GRANTED
-
-    if (!hasMediaPermission) {
-        return photoUris
-    }
-
-    val projection = arrayOf(
-        MediaStore.Images.Media._ID,
-        MediaStore.Images.Media.DATE_TAKEN,
-        MediaStore.Images.Media.DATE_ADDED
-    )
-
-    val minMs = startTime - (5 * 60 * 1000L)
-    val maxMs = endTime + (5 * 60 * 1000L)
-
-    val minSec = minMs / 1000L
-    val maxSec = maxMs / 1000L
-
-    val selection = """
-        (${MediaStore.Images.Media.DATE_TAKEN} >= ? AND ${MediaStore.Images.Media.DATE_TAKEN} <= ?) OR
-        (${MediaStore.Images.Media.DATE_TAKEN} >= ? AND ${MediaStore.Images.Media.DATE_TAKEN} <= ?) OR
-        (${MediaStore.Images.Media.DATE_ADDED} >= ? AND ${MediaStore.Images.Media.DATE_ADDED} <= ?)
-    """.trimIndent()
-
-    val selectionArgs = arrayOf(
-        minMs.toString(), maxMs.toString(),
-        minSec.toString(), maxSec.toString(),
-        minSec.toString(), maxSec.toString()
-    )
-
-    try {
-        context.contentResolver.query(
-            MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
-            projection,
-            selection,
-            selectionArgs,
-            "${MediaStore.Images.Media.DATE_ADDED} DESC"
-        )?.use { cursor ->
-            val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID)
-            while (cursor.moveToNext()) {
-                val id = cursor.getLong(idColumn)
-                val contentUri = ContentUris.withAppendedId(
-                    MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
-                    id
-                )
-                val uriStr = contentUri.toString()
-                if (!photoUris.contains(uriStr)) {
-                    photoUris.add(uriStr)
-                }
-            }
-        }
-    } catch (e: Exception) {
-        e.printStackTrace()
-    }
-
-    // Fallback: If time-range selection returned empty, check 10 most recent photos from MediaStore
-    if (photoUris.isEmpty()) {
-        try {
-            context.contentResolver.query(
-                MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
-                projection,
-                null,
-                null,
-                "${MediaStore.Images.Media.DATE_ADDED} DESC LIMIT 10"
-            )?.use { cursor ->
-                val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID)
-                val dateTakenCol = cursor.getColumnIndex(MediaStore.Images.Media.DATE_TAKEN)
-                val dateAddedCol = cursor.getColumnIndex(MediaStore.Images.Media.DATE_ADDED)
-
-                while (cursor.moveToNext()) {
-                    val id = cursor.getLong(idColumn)
-                    val dateTaken = if (dateTakenCol >= 0) cursor.getLong(dateTakenCol) else 0L
-                    val dateAdded = if (dateAddedCol >= 0) cursor.getLong(dateAddedCol) else 0L
-
-                    val timestampMs = when {
-                        dateTaken > 1000000000000L -> dateTaken
-                        dateTaken > 1000000000L -> dateTaken * 1000L
-                        dateAdded > 1000000000000L -> dateAdded
-                        dateAdded > 1000000000L -> dateAdded * 1000L
-                        else -> 0L
-                    }
-
-                    if (timestampMs == 0L || (timestampMs in (minMs - 600000L)..(maxMs + 600000L))) {
-                        val contentUri = ContentUris.withAppendedId(
-                            MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
-                            id
-                        )
-                        val uriStr = contentUri.toString()
-                        if (!photoUris.contains(uriStr)) {
-                            photoUris.add(uriStr)
-                        }
-                    }
-                }
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-    }
-
-    return photoUris
-}
-
 @Composable
 fun TrackingMode(
     navController: NavController,
@@ -286,12 +164,6 @@ fun TrackingMode(
         mutableDoubleStateOf(0.0)
     }
 
-    val mediaPermission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        Manifest.permission.READ_MEDIA_IMAGES
-    } else {
-        Manifest.permission.READ_EXTERNAL_STORAGE
-    }
-
     var hasPermission by remember {
         mutableStateOf(
             ContextCompat.checkSelfPermission(
@@ -301,31 +173,19 @@ fun TrackingMode(
         )
     }
 
-    var hasMediaPermission by remember {
-        mutableStateOf(
-            ContextCompat.checkSelfPermission(
-                context,
-                mediaPermission
-            ) == PackageManager.PERMISSION_GRANTED
-        )
-    }
-
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
         hasPermission =
             permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true
-        hasMediaPermission =
-            permissions[mediaPermission] == true
     }
 
     LaunchedEffect(Unit) {
-        if (!hasPermission || !hasMediaPermission) {
+        if (!hasPermission) {
             permissionLauncher.launch(
                 arrayOf(
                     Manifest.permission.ACCESS_FINE_LOCATION,
-                    Manifest.permission.ACCESS_COARSE_LOCATION,
-                    mediaPermission
+                    Manifest.permission.ACCESS_COARSE_LOCATION
                 )
             )
         }
@@ -434,12 +294,6 @@ fun TrackingMode(
                     val stopStart = startTimestamp + (stopData.number * 60 * 1000L)
                     val stopEnd = stopStart + (maxOf(1, stopData.duration) * 60 * 1000L)
 
-                    val autoPhotos = getPhotosTakenDuringTimeRange(
-                        context,
-                        stopStart - 120000L,
-                        stopEnd + 120000L
-                    )
-
                     ModelTripStop(
                         name = stopData.location,
                         address = stopData.location,
@@ -448,7 +302,7 @@ fun TrackingMode(
                         latitude = stopData.latitude,
                         longitude = stopData.longitude,
                         note = "Recorded live during $tripName",
-                        photos = autoPhotos
+                        photos = emptyList()
                     )
                 }
 
@@ -456,12 +310,6 @@ fun TrackingMode(
                     if (recordedGpsList.isNotEmpty()) {
                         val firstGps = recordedGpsList.first()
                         val lastGps = recordedGpsList.last()
-
-                        val autoPhotos = getPhotosTakenDuringTimeRange(
-                            context,
-                            startTimestamp - 120000L,
-                            endTimestamp + 120000L
-                        )
 
                         listOf(
                             ModelTripStop(
@@ -471,8 +319,7 @@ fun TrackingMode(
                                 endTime = startTimestamp + 60000,
                                 latitude = firstGps.latitude,
                                 longitude = firstGps.longitude,
-                                note = "Trip start point",
-                                photos = autoPhotos
+                                note = "Trip start point"
                             ),
                             ModelTripStop(
                                 name = "End Point",
@@ -485,22 +332,6 @@ fun TrackingMode(
                             )
                         )
                     } else emptyList()
-                }
-
-                val overallTripPhotoUris = getPhotosTakenDuringTimeRange(
-                    context,
-                    startTimestamp - 120000L,
-                    endTimestamp + 120000L
-                )
-
-                val overallTripPhotos = overallTripPhotoUris.map { uriString ->
-                    TripPhoto(
-                        sourceString = uriString,
-                        latitude = recordedStops.firstOrNull()?.latitude ?: 0.0,
-                        longitude = recordedStops.firstOrNull()?.longitude ?: 0.0,
-                        stopId = null,
-                        caption = "Photo taken during $tripName"
-                    )
                 }
 
                 val primaryLocation = recordedStops.firstOrNull()?.location
@@ -521,7 +352,7 @@ fun TrackingMode(
                     totalDurationMinutes = maxOf(1L, (endTimestamp - startTimestamp) / 60000),
                     stops = finalStops,
                     gpss = recordedGpsList.toList(),
-                    photos = overallTripPhotos
+                    photos = emptyList()
                 )
 
                 SampleTrips.saveTrip(savedTrip)

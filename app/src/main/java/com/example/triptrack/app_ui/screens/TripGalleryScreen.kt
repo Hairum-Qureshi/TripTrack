@@ -154,6 +154,9 @@ fun TripGalleryScreen(
                 folderPhotos[folder] =
                     folderPhotos[folder].orEmpty() + newPhoto
             }
+
+            // Update SampleTrips model so the added photo becomes the trip's spotlight image
+            SampleTrips.addPhotoToTrip(tripName, uri.toString())
         }
     }
 

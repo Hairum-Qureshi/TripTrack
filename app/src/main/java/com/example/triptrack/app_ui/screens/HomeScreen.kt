@@ -10,6 +10,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AddAPhoto
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -194,6 +195,8 @@ fun TripSpotlightFeed(
                     }
 
                     val photoUrl = trip.photos.firstOrNull()?.sourceString
+                        ?: trip.stops.flatMap { it.photos }.firstOrNull()
+
                     if (photoUrl != null) {
                         // Stretched image fitting container
                         AsyncImage(
@@ -204,6 +207,38 @@ fun TripSpotlightFeed(
                                 .fillMaxWidth()
                                 .height(200.dp)
                         )
+                    } else {
+                        // Placeholder when trip has no photos yet
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(160.dp)
+                                .background(Color(0xFFE8E4ED)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.AddAPhoto,
+                                    contentDescription = "Add Photo",
+                                    tint = brandPurple,
+                                    modifier = Modifier.size(32.dp)
+                                )
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Text(
+                                    text = "No photos added yet",
+                                    fontSize = 14.sp,
+                                    color = Color.DarkGray,
+                                    fontWeight = FontWeight.Medium
+                                )
+                                Text(
+                                    text = "Tap to view trip & add photos to set spotlight",
+                                    fontSize = 12.sp,
+                                    color = Color.Gray
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -276,6 +311,8 @@ fun FriendsTripsFeed(
                     }
 
                     val photoUrl = trip.photos.firstOrNull()?.sourceString
+                        ?: trip.stops.flatMap { it.photos }.firstOrNull()
+
                     if (photoUrl != null) {
                         AsyncImage(
                             model = photoUrl,

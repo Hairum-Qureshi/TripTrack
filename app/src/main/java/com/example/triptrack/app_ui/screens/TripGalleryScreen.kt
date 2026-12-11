@@ -15,6 +15,11 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -27,7 +32,10 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -38,7 +46,6 @@ import com.example.triptrack.classes.GalleryStorage
 import com.example.triptrack.classes.SavedGalleryPhoto
 
 private val galleryPurple = Color(0xFF6750A4)
-
 
 // Placeholder media for the mid-fidelity prototype.
 private fun sampleGallery(tripName: String): List<GalleryItem> {
@@ -79,7 +86,7 @@ fun TripGalleryScreen(
             addAll(sampleGallery(tripName))
 
             addAll(
-                savedPhotos.filter { it.folder == null }.map {photo ->
+                savedPhotos.filter { it.folder == null }.map { photo ->
                     GalleryItem(
                         name = photo.name,
                         type = "photo",
@@ -321,18 +328,78 @@ fun TripGalleryScreen(
         }
     }
 
-    // Opens a larger preview when a media item is selected.
+    // Opens a larger preview when a media item is selected with caption editing option.
     selectedItem?.let { item ->
+        var isEditingCaption by remember(selectedItem) { mutableStateOf(false) }
+        var editedCaption by remember(selectedItem) { mutableStateOf(item.name) }
+        val keyboardController = LocalSoftwareKeyboardController.current
+        val focusManager = LocalFocusManager.current
+
+        fun saveCaption() {
+            if (editedCaption.isNotBlank()) {
+                val newName = editedCaption.trim()
+
+                // Update in displayed list
+                val idx = galleryItems.indexOfFirst {
+                    it.sourceUrl == item.sourceUrl || (it.uri != null && it.uri == item.uri)
+                }
+                if (idx != -1) {
+                    galleryItems[idx] = galleryItems[idx].copy(name = newName)
+                }
+
+                // Update in SampleTrips model
+                val photoUrlStr = item.sourceUrl ?: item.uri?.toString()
+                if (photoUrlStr != null) {
+                    SampleTrips.updatePhotoCaption(tripName, photoUrlStr, newName)
+                }
+
+                // Update in GalleryStorage
+                savedPhotos.find { it.uri == item.uri }?.let { savedPhoto ->
+                    savedPhotos[savedPhotos.indexOf(savedPhoto)] = savedPhoto.copy(name = newName)
+                }
+
+                selectedItem = item.copy(name = newName)
+            }
+            isEditingCaption = false
+            keyboardController?.hide()
+            focusManager.clearFocus()
+        }
 
         AlertDialog(
             onDismissRequest = {
                 selectedItem = null
             },
             title = {
-                Text(item.name)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = if (isEditingCaption) "Edit Photo Caption" else selectedItem?.name ?: item.name,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f)
+                    )
+
+                    if (item.type == "photo" && !isEditingCaption) {
+                        IconButton(
+                            onClick = { isEditingCaption = true }
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Edit,
+                                contentDescription = "Edit Caption",
+                                tint = galleryPurple
+                            )
+                        }
+                    }
+                }
             },
             text = {
-                Column {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                     val photoModel = item.sourceUrl ?: item.uri
                     when {
                         photoModel != null -> {
@@ -340,7 +407,7 @@ fun TripGalleryScreen(
                                 model = photoModel,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(240.dp)
+                                    .height(220.dp)
                             )
                         }
 
@@ -366,6 +433,45 @@ fun TripGalleryScreen(
                             Text(
                                 "Sample photo for the prototype."
                             )
+                        }
+                    }
+
+                    if (item.type == "photo" && isEditingCaption) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            OutlinedTextField(
+                                value = editedCaption,
+                                onValueChange = { editedCaption = it },
+                                label = { Text("Caption") },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(8.dp),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedBorderColor = galleryPurple,
+                                    focusedLabelColor = galleryPurple
+                                ),
+                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                                keyboardActions = KeyboardActions(
+                                    onDone = { saveCaption() }
+                                )
+                            )
+
+                            Button(
+                                onClick = { saveCaption() },
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.buttonColors(containerColor = galleryPurple),
+                                shape = RoundedCornerShape(8.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Check,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text("Save Caption")
+                            }
                         }
                     }
                 }

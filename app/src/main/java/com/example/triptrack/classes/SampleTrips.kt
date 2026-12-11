@@ -342,10 +342,22 @@ object SampleTrips {
         if (index != -1) {
             val trip = trips[index]
             val updatedPhotos = trip.photos.toMutableList().apply {
-                add(0, TripPhoto(sourceString = photoUrl, caption = "Added Photo"))
+                add(TripPhoto(sourceString = photoUrl, caption = "Added Photo"))
             }
-            trip.photos = updatedPhotos
-            trips[index] = trip
+            trips[index] = trip.copy(photos = updatedPhotos)
+        }
+    }
+
+    fun updatePhotoCaption(tripName: String, photoUrl: String, newCaption: String) {
+        val index = trips.indexOfFirst { it.name.equals(tripName, ignoreCase = true) }
+        if (index != -1) {
+            val trip = trips[index]
+            val updatedPhotos = trip.photos.map { photo ->
+                if (photo.sourceString.equals(photoUrl, ignoreCase = true)) {
+                    photo.copy(caption = newCaption)
+                } else photo
+            }
+            trips[index] = trip.copy(photos = updatedPhotos)
         }
     }
 

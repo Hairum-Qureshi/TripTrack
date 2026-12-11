@@ -118,7 +118,7 @@ fun LocationDetailsScreen(
     ) { uri ->
         if (uri != null) {
             val updatedPhotos = stop.photos.toMutableList().apply {
-                add(0, uri.toString())
+                add(uri.toString())
             }
             stop.photos = updatedPhotos
             SampleTrips.addPhotoToTrip(trip.name, uri.toString())

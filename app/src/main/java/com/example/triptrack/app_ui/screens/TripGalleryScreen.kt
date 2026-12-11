@@ -36,8 +36,6 @@ import com.example.triptrack.classes.SampleTrips
 import com.example.triptrack.classes.GalleryItem
 import com.example.triptrack.classes.GalleryStorage
 import com.example.triptrack.classes.SavedGalleryPhoto
-import org.json.JSONArray
-import org.json.JSONObject
 
 private val galleryPurple = Color(0xFF6750A4)
 
@@ -61,15 +59,7 @@ private fun sampleGallery(tripName: String): List<GalleryItem> {
     }
 
     return tripPhotoItems + listOf(
-        GalleryItem("Photo 1", "photo"),
-        GalleryItem("Photo 2", "photo"),
-        GalleryItem("Photo 3", "photo"),
-        GalleryItem(folderName, "folder"),
-        GalleryItem("Photo 4", "photo"),
-        GalleryItem("Photo 5", "photo"),
-        GalleryItem("Trip Video", "video"),
-        GalleryItem("Photo 6", "photo"),
-        GalleryItem("More Photos", "folder")
+        GalleryItem(folderName, "folder")
     )
 }
 
@@ -164,6 +154,9 @@ fun TripGalleryScreen(
                 folderPhotos[folder] =
                     folderPhotos[folder].orEmpty() + newPhoto
             }
+
+            // Update SampleTrips model so the added photo becomes the trip's spotlight image
+            SampleTrips.addPhotoToTrip(tripName, uri.toString())
         }
     }
 

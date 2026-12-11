@@ -194,12 +194,19 @@ fun TripSpotlightFeed(
                     }
 
                     val photoUrl = trip.photos.firstOrNull()?.sourceString
+                        ?: trip.stops.firstNotNullOfOrNull { it.photos.firstOrNull() }
                     if (photoUrl != null) {
                         // Stretched image fitting container
                         AsyncImage(
                             model = photoUrl,
                             contentDescription = trip.photos.firstOrNull()?.caption ?: "Trip Picture",
                             contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(200.dp)
+                        )
+                    } else {
+                        TripImagePlaceholder(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(200.dp)
@@ -276,11 +283,18 @@ fun FriendsTripsFeed(
                     }
 
                     val photoUrl = trip.photos.firstOrNull()?.sourceString
+                        ?: trip.stops.firstNotNullOfOrNull { it.photos.firstOrNull() }
                     if (photoUrl != null) {
                         AsyncImage(
                             model = photoUrl,
                             contentDescription = trip.photos.firstOrNull()?.caption ?: "Trip Picture",
                             contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(200.dp)
+                        )
+                    } else {
+                        TripImagePlaceholder(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(200.dp)

@@ -11,6 +11,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.*
@@ -139,23 +141,24 @@ fun TripsScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             if (onBack != null) {
-                Text(
-                    text = "←",
-                    fontSize = 32.sp,
-                    modifier = Modifier.clickable { onBack() }
-                )
+                IconButton(onClick = onBack) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Go Back",
+                        modifier = Modifier.size(30.dp)
+                    )
+                }
             }
 
             Text(
                 text = "My Trips",
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 16.dp)
+                modifier = Modifier.weight(1f)
             )
         }
 
@@ -353,13 +356,15 @@ fun TripsScreen(
                         )
                     }
 
-                    Text(
-                        text = "›",
-                        fontSize = 32.sp,
-                        color = Color.Black,
-                        modifier = Modifier.clickable {
-                            selectedTripName = tripItem.name
-                        }
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = "View details",
+                        tint = Color.Black,
+                        modifier = Modifier
+                            .size(28.dp)
+                            .clickable {
+                                selectedTripName = tripItem.name
+                            }
                     )
                 }
 
@@ -421,6 +426,33 @@ private fun SavedTripDetails(
     onGallery: () -> Unit,
     onLocationClick: ((String) -> Unit)? = null
 ) {
+    var showDeleteDialog by remember { mutableStateOf(false) }
+
+    if (showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            title = { Text("Delete Trip") },
+            text = { Text("Are you sure you want to delete this trip?") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteDialog = false
+                        SampleTrips.deleteTrip(trip.name)
+                        onBack()
+                    }
+                ) {
+                    Text("Delete", color = Color(0xFFB3261E))
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showDeleteDialog = false }
+                ) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
 
     Column(
         modifier = Modifier
@@ -438,20 +470,21 @@ private fun SavedTripDetails(
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(vertical = 16.dp)
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(vertical = 12.dp)
         ) {
-
-            Text(
-                text = "←",
-                fontSize = 32.sp,
-                modifier = Modifier.clickable { onBack() }
-            )
+            IconButton(onClick = onBack) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Go Back",
+                    modifier = Modifier.size(30.dp)
+                )
+            }
 
             Text(
                 text = trip.name,
                 fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(start = 16.dp)
+                fontWeight = FontWeight.Bold
             )
         }
 
@@ -515,12 +548,26 @@ private fun SavedTripDetails(
             onClick = onGallery,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 12.dp),
+                .padding(top = 12.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = tripPurple
             )
         ) {
             Text("View Trip Gallery")
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Button(
+            onClick = { showDeleteDialog = true },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 8.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFFB3261E)
+            )
+        ) {
+            Text("Delete Trip")
         }
     }
 }

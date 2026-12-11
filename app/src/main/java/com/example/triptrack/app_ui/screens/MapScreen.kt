@@ -18,6 +18,8 @@ import com.example.triptrack.app_ui.screens.components.InteractiveGlobe
 import com.example.triptrack.app_ui.screens.components.TravelMapOverlay
 import com.example.triptrack.app_ui.screens.components.TravelStat
 import com.example.triptrack.classes.SampleTrips
+import org.json.JSONArray
+import org.json.JSONObject
 
 @Composable
 fun MapScreen(navController: NavController) {
@@ -69,6 +71,46 @@ fun MapScreen(navController: NavController) {
         }
     }
 
+    val placesJson = remember(trips) {
+        val placesList = trips.map { trip ->
+            val fullLoc = if (trip.location.contains("United States", ignoreCase = true)) {
+                trip.location
+            } else {
+                "${trip.location}, United States"
+            }
+
+            val lat = trip.stops.firstOrNull { it.latitude != 0.0 }?.latitude
+                ?: trip.gpss.firstOrNull { it.latitude != 0.0 }?.latitude
+                ?: when {
+                    trip.location.contains("Philadelphia", ignoreCase = true) -> 39.9526
+                    trip.location.contains("Boston", ignoreCase = true) -> 42.3601
+                    trip.location.contains("New York", ignoreCase = true) -> 40.7128
+                    trip.location.contains("Baltimore", ignoreCase = true) -> 39.2904
+                    trip.location.contains("Washington", ignoreCase = true) -> 38.9072
+                    else -> 39.6807
+                }
+
+            val lng = trip.stops.firstOrNull { it.longitude != 0.0 }?.longitude
+                ?: trip.gpss.firstOrNull { it.longitude != 0.0 }?.longitude
+                ?: when {
+                    trip.location.contains("Philadelphia", ignoreCase = true) -> -75.1652
+                    trip.location.contains("Boston", ignoreCase = true) -> -71.0589
+                    trip.location.contains("New York", ignoreCase = true) -> -74.0060
+                    trip.location.contains("Baltimore", ignoreCase = true) -> -76.6122
+                    trip.location.contains("Washington", ignoreCase = true) -> -77.0369
+                    else -> -75.7530
+                }
+
+            JSONObject().apply {
+                put("name", fullLoc)
+                put("lat", lat)
+                put("lng", lng)
+            }
+        }
+
+        JSONArray(placesList).toString()
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -113,6 +155,7 @@ fun MapScreen(navController: NavController) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
+                placesJson = placesJson,
                 onLocationSelected = { location ->
                     selectedLocation = location
                 }

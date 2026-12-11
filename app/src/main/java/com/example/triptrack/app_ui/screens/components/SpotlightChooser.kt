@@ -36,7 +36,7 @@ fun SpotlightScreenChoice(
                 onClick = { onSelectScreen(1) },
                 shape = SegmentedButtonDefaults.itemShape(1, 2)
             ) {
-                Text("Friends Trips")
+                Text("Friends' Trips")
             }
         }
     }

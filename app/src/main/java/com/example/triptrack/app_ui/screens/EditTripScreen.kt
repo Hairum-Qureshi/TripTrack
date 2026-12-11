@@ -261,7 +261,7 @@ fun EditTripScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(color = Color.Red, shape = RoundedCornerShape(12.dp))
+                    .background(color = Color(0xFFB3261E), shape = RoundedCornerShape(12.dp))
                     .clickable {
                         keyboardController?.hide()
                         focusManager.clearFocus()

@@ -106,8 +106,24 @@
             name: "Washington, D.C., United States",
             lat: 38.9072,
             lng: -77.0369
+        },
+        {
+            name: "University of Delaware, Newark, DE, United States",
+            lat: 39.6807,
+            lng: -75.7530
         }
     ];
+
+    window.updatePlaces = function(placesJson) {
+        try {
+            const parsed = typeof placesJson === 'string' ? JSON.parse(placesJson) : placesJson;
+            if (Array.isArray(parsed) && parsed.length > 0) {
+                globe.htmlElementsData(parsed);
+            }
+        } catch(e) {
+            console.error("Error updating places", e);
+        }
+    };
         const globe = Globe()(document.getElementById("globe"))
             .width(window.innerWidth)
             .height(window.innerHeight)

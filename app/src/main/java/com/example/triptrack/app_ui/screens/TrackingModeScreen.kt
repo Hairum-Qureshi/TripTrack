@@ -88,6 +88,7 @@ private val RecordedStopsSaver = listSaver<SnapshotStateList<RecordedStopData>, 
     }
 )
 
+// Known campus locations that the app can recognize using GPS coordinates.
 private val coordsToStopNames = mapOf<Coords, String>(
     Coords(39.680696584813376, -75.75304218976858) to "Gore Hall",
     Coords(39.680625398838075, -75.75540970141428) to "Purnell Hall",
@@ -155,6 +156,8 @@ fun TrackingMode(
     }
 
     val lifecycleOwner = LocalLifecycleOwner.current
+
+    // Check permission again when the user returns to the app, such as from Settings.
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
@@ -165,11 +168,13 @@ fun TrackingMode(
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
+
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
         }
     }
 
+    // Request location permissions and handle the user's response.
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
@@ -181,6 +186,7 @@ fun TrackingMode(
         }
     }
 
+    // Run when this screen first enters composition and ask for permission if needed. (This is kinda like React's useEffect hook)
     LaunchedEffect(Unit) {
         if (!hasPermission) {
             permissionLauncher.launch(
@@ -194,13 +200,16 @@ fun TrackingMode(
 
     val recordedGpsList = remember { mutableStateListOf<TripGPS>() }
 
+    // Restart this effect when permission changes or the end-trip screen opens or closes.
     DisposableEffect(hasPermission, showEndTrip) {
 
+        // This listener runs whenever Android delivers a new location reading.
         val listener = LocationListener { location ->
 
             latitude = location.latitude
             longitude = location.longitude
 
+            // Save each GPS reading, including its coordinates and timestamp.
             recordedGpsList.add(
                 TripGPS(
                     data = recordedGpsList.size + 1,
@@ -212,20 +221,24 @@ fun TrackingMode(
 
             val currentTime = location.time
 
+            // Find the first known stop within 0.0001 degrees of both GPS coordinates.
             val stopName = coordsToStopNames.entries.find { (coords, _) ->
                 abs(coords.lat - latitude) <= 0.0001 &&
                         abs(coords.long - longitude) <= 0.0001
             }?.value
 
+            // Reset the arrival time whenever the user enters or leaves a recognized stop.
             if (stopName != currentStopName) {
                 currentStopName = stopName
                 arrivalTime = currentTime
 
                 if (stopName != null) {
+                    // Check whether this location is already in the list to avoid duplicate stops.
                     val alreadyRecorded = recordedStops.any {
                         it.location == stopName
                     }
 
+                    // Record a new stop with its arrival time and an initial duration of zero.
                     if (!alreadyRecorded) {
                         recordedStops.add(
                             RecordedStopData(
@@ -242,14 +255,17 @@ fun TrackingMode(
                 }
             }
 
+            // Update how long the user has been at the current stop.
             if (stopName != null) {
                 val durationMinutes =
                     ((currentTime - arrivalTime) / 60000).toInt()
 
+                // Find the position of the current stop in the recorded stops list.
                 val index = recordedStops.indexOfFirst {
                     it.location == stopName
                 }
 
+                // An index of -1 means the stop was not found. Otherwise, replace the stop with a copy containing the updated duration.
                 if (index != -1) {
                     recordedStops[index] = recordedStops[index].copy(
                         duration = durationMinutes
@@ -258,6 +274,7 @@ fun TrackingMode(
             }
         }
 
+        // Only request GPS updates if permission is granted and the trip summary is closed.
         if (hasPermission && !showEndTrip) {
             locationManager.requestLocationUpdates(
                 LocationManager.GPS_PROVIDER,
@@ -311,10 +328,13 @@ fun TrackingMode(
             Button(
                 onClick = {
                     val activity = context.findActivity()
+
+                    // Check whether Android recommends explaining why the permission is needed.
                     val showRationale = activity?.let {
                         ActivityCompat.shouldShowRequestPermissionRationale(it, Manifest.permission.ACCESS_FINE_LOCATION)
                     } ?: true
 
+                    // If permission was denied before and Android no longer recommends showing a rationale, send the user to Settings instead.
                     if (permissionDeniedCount > 0 && !showRationale) {
                         openAppSettings(context)
                     } else {
@@ -390,6 +410,7 @@ fun TrackingMode(
             recordedTime = recordedTime,
             visitingMinutes = recordedStops.sumOf { it.duration },
             onEndAndSave = {
+                // Get the current time and use the elapsed timer to estimate when tracking started.
                 val endTimestamp = System.currentTimeMillis()
                 val startTimestamp = if (trackingStartTimeMillis > 0) {
                     System.currentTimeMillis() - (SystemClock.elapsedRealtime() - trackingStartTimeMillis)
@@ -397,21 +418,38 @@ fun TrackingMode(
                     endTimestamp - (recordedStops.sumOf { it.duration } * 60 * 1000L)
                 }
 
+                // Converts the recorded stops into the TripStop model used when saving a trip.
                 val modelStops = recordedStops.map { stopData ->
+                    // Estimate each stop's start time using its position in the list, not its actual GPS arrival time.
                     val stopStart = startTimestamp + (stopData.number * 60 * 1000L)
+
+                    // Use the known stop coordinates, or fall back to the latest GPS reading or default coordinates.
+                    val matchedCoords = coordsToStopNames.entries.find { it.value == stopData.location }?.key
+                    val stopLat = matchedCoords?.lat ?: if (latitude != 0.0) latitude else 39.6807
+                    val stopLng = matchedCoords?.long ?: if (longitude != 0.0) longitude else -75.7530
+
                     ModelTripStop(
                         name = stopData.location,
-                        address = stopData.location,
+                        address = "${stopData.location}, Newark, DE",
                         startTime = stopStart,
                         endTime = stopStart + (stopData.duration * 60 * 1000L),
+                        latitude = stopLat,
+                        longitude = stopLng,
                         note = "Recorded live during $tripName",
                         photos = emptyList()
                     )
                 }
 
-                val primaryLocation = recordedStops.firstOrNull()?.location
-                    ?: if (latitude != 0.0) String.format(Locale.US, "%.4f, %.4f", latitude, longitude) else "Tracked Location"
+                // Choose the first recorded stop as the trip location, or use the campus as a fallback.
+                val primaryLocation = if (recordedStops.isNotEmpty()) {
+                    "${recordedStops.first().location}, Newark, DE"
+                } else if (latitude != 0.0) {
+                    "University of Delaware, Newark, DE"
+                } else {
+                    "University of Delaware, Newark, DE"
+                }
 
+                // Build the trip object with its stops, GPS readings, and other trip details.
                 val savedTrip = Trip(
                     id = (SampleTrips.trips.maxOfOrNull { it.id } ?: 0) + 1,
                     name = tripName.ifBlank { "New Tracked Trip" },
@@ -437,6 +475,7 @@ fun TrackingMode(
                 showEndTrip = false
             }
         )
+
     } else {
         Column(
             modifier = Modifier
@@ -500,6 +539,8 @@ fun TrackingMode(
                         location = stop.location,
                         duration = stop.duration,
                         onClick = {
+                            // Encode the location name so it can safely be
+                            // passed as part of the navigation route.
                             navController.navigate(
                                 "location_details/${Uri.encode(stop.location)}"
                             )
@@ -545,6 +586,7 @@ fun TrackingMode(
     }
 }
 
+// Open Android's settings page for this app so the user can change permissions.
 private fun openAppSettings(context: Context) {
     val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
         data = Uri.fromParts("package", context.packageName, null)
@@ -553,6 +595,7 @@ private fun openAppSettings(context: Context) {
     context.startActivity(intent)
 }
 
+// Unwrap the Context until we find an Activity, if one is available.
 private fun Context.findActivity(): Activity? {
     var ctx = this
     while (ctx is ContextWrapper) {

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>OpenStreetMap Trip Path</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        html, body, #map {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            background: #f8f9fa;
+        }
+
+        .number-pin {
+            background-color: #6750a4;
+            color: white;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+            border: 2px solid white;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+            font-family: sans-serif;
+            cursor: pointer;
+            pointer-events: auto;
+            transition: transform 0.2s ease, background-color 0.2s ease;
+        }
+
+        .number-pin.selected {
+            background-color: #21005d;
+            transform: scale(1.25);
+            border-color: #e8def8;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        }
+
+        .leaflet-container {
+            font-family: sans-serif;
+        }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+    <script>
+        const map = L.map('map', {
+            zoomControl: false
+        }).setView([39.9526, -75.1652], 12);
+
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        }).addTo(map);
+
+        let pathLine = null;
+        let stopMarkers = [];
+
+        function onPinClick(stopNum) {
+            highlightPin(stopNum);
+            if (window.Android && typeof window.Android.selectStop === 'function') {
+                window.Android.selectStop(stopNum);
+            }
+        }
+
+        function loadTripData(stopsData, gpsData) {
+            try {
+                const stops = typeof stopsData === 'string' ? JSON.parse(stopsData) : stopsData;
+                const gpsPoints = typeof gpsData === 'string' ? JSON.parse(gpsData) : gpsData;
+
+                if (pathLine) map.removeLayer(pathLine);
+                stopMarkers.forEach(m => map.removeLayer(m.marker));
+                stopMarkers = [];
+
+                const bounds = [];
+                const lineCoords = [];
+
+                if (gpsPoints && gpsPoints.length > 0) {
+                    gpsPoints.forEach(pt => {
+                        if (pt.lat && pt.lng) {
+                            lineCoords.push([pt.lat, pt.lng]);
+                            bounds.push([pt.lat, pt.lng]);
+                        }
+                    });
+                } else if (stops && stops.length > 0) {
+                    stops.forEach(s => {
+                        if (s.lat && s.lng) {
+                            lineCoords.push([s.lat, s.lng]);
+                            bounds.push([s.lat, s.lng]);
+                        }
+                    });
+                }
+
+                if (lineCoords.length > 1) {
+                    pathLine = L.polyline(lineCoords, {
+                        color: '#6750a4',
+                        weight: 6,
+                        opacity: 0.85,
+                        smoothFactor: 1.5,
+                        lineJoin: 'round'
+                    }).addTo(map);
+                }
+
+                if (stops && stops.length > 0) {
+                    stops.forEach((stop, index) => {
+                        const stopNum = index + 1;
+                        if (stop.lat && stop.lng) {
+                            bounds.push([stop.lat, stop.lng]);
+
+                            const pinHtml = `<div id="pin-${stopNum}" class="number-pin" onclick="onPinClick(${stopNum})">${stopNum}</div>`;
+                            const customIcon = L.divIcon({
+                                className: 'custom-pin-container',
+                                html: pinHtml,
+                                iconSize: [36, 36],
+                                iconAnchor: [18, 18]
+                            });
+
+                            const marker = L.marker([stop.lat, stop.lng], { icon: customIcon }).addTo(map);
+                            marker.on('click', () => onPinClick(stopNum));
+                            stopMarkers.push({ number: stopNum, marker: marker });
+                        }
+                    });
+                }
+
+                if (bounds.length > 0) {
+                    map.fitBounds(bounds, { padding: [50, 50] });
+                }
+            } catch (err) {
+                console.error("Error loading OSM trip data:", err);
+            }
+        }
+
+        function highlightPin(selectedNum) {
+            stopMarkers.forEach(item => {
+                const el = document.getElementById(`pin-${item.number}`);
+                if (el) {
+                    if (item.number === selectedNum) {
+                        el.classList.add('selected');
+                    } else {
+                        el.classList.remove('selected');
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

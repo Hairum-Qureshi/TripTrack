@@ -2,11 +2,14 @@ package com.example.triptrack.app_ui.screens
 
 import android.net.Uri
 import android.Manifest
+import android.content.ContentUris
 import android.content.Context
 import android.content.pm.PackageManager
 import android.location.LocationListener
 import android.location.LocationManager
+import android.os.Build
 import android.os.SystemClock
+import android.provider.MediaStore
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -38,6 +41,7 @@ import com.example.triptrack.app_ui.screens.components.Timer
 import com.example.triptrack.classes.SampleTrips
 import com.example.triptrack.classes.Trip
 import com.example.triptrack.classes.TripGPS
+import com.example.triptrack.classes.TripPhoto
 import com.example.triptrack.classes.TripStop as ModelTripStop
 import com.example.triptrack.enums.Destination
 import java.text.SimpleDateFormat
@@ -112,6 +116,54 @@ private val coordsToStopNames = mapOf<Coords, String>(
     Coords(39.68146625200959, -75.75426524830945) to "Kirkbride Hall"
 )
 
+fun getPhotosTakenDuringTimeRange(
+    context: Context,
+    startTime: Long,
+    endTime: Long
+): List<String> {
+    val photoUris = mutableListOf<String>()
+    val projection = arrayOf(
+        MediaStore.Images.Media._ID,
+        MediaStore.Images.Media.DATE_TAKEN,
+        MediaStore.Images.Media.DATE_ADDED
+    )
+
+    val startSec = startTime / 1000L
+    val endSec = endTime / 1000L
+
+    val selection = "(${MediaStore.Images.Media.DATE_TAKEN} >= ? AND ${MediaStore.Images.Media.DATE_TAKEN} <= ?) OR (${MediaStore.Images.Media.DATE_ADDED} >= ? AND ${MediaStore.Images.Media.DATE_ADDED} <= ?)"
+    val selectionArgs = arrayOf(
+        startTime.toString(),
+        endTime.toString(),
+        startSec.toString(),
+        endSec.toString()
+    )
+
+    try {
+        context.contentResolver.query(
+            MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+            projection,
+            selection,
+            selectionArgs,
+            "${MediaStore.Images.Media.DATE_TAKEN} ASC"
+        )?.use { cursor ->
+            val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID)
+            while (cursor.moveToNext()) {
+                val id = cursor.getLong(idColumn)
+                val contentUri = ContentUris.withAppendedId(
+                    MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                    id
+                )
+                photoUris.add(contentUri.toString())
+            }
+        }
+    } catch (e: Exception) {
+        e.printStackTrace()
+    }
+
+    return photoUris
+}
+
 @Composable
 fun TrackingMode(
     navController: NavController,
@@ -173,6 +225,12 @@ fun TrackingMode(
         )
     }
 
+    val mediaPermission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        Manifest.permission.READ_MEDIA_IMAGES
+    } else {
+        Manifest.permission.READ_EXTERNAL_STORAGE
+    }
+
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
@@ -185,7 +243,8 @@ fun TrackingMode(
             permissionLauncher.launch(
                 arrayOf(
                     Manifest.permission.ACCESS_FINE_LOCATION,
-                    Manifest.permission.ACCESS_COARSE_LOCATION
+                    Manifest.permission.ACCESS_COARSE_LOCATION,
+                    mediaPermission
                 )
             )
         }
@@ -292,15 +351,23 @@ fun TrackingMode(
 
                 val modelStops = recordedStops.map { stopData ->
                     val stopStart = startTimestamp + (stopData.number * 60 * 1000L)
+                    val stopEnd = stopStart + (maxOf(1, stopData.duration) * 60 * 1000L)
+
+                    val autoPhotos = getPhotosTakenDuringTimeRange(
+                        context,
+                        stopStart - 120000L,
+                        stopEnd + 120000L
+                    )
+
                     ModelTripStop(
                         name = stopData.location,
                         address = stopData.location,
                         startTime = stopStart,
-                        endTime = stopStart + (stopData.duration * 60 * 1000L),
+                        endTime = stopEnd,
                         latitude = stopData.latitude,
                         longitude = stopData.longitude,
                         note = "Recorded live during $tripName",
-                        photos = emptyList()
+                        photos = autoPhotos
                     )
                 }
 
@@ -308,6 +375,13 @@ fun TrackingMode(
                     if (recordedGpsList.isNotEmpty()) {
                         val firstGps = recordedGpsList.first()
                         val lastGps = recordedGpsList.last()
+
+                        val autoPhotos = getPhotosTakenDuringTimeRange(
+                            context,
+                            startTimestamp - 120000L,
+                            endTimestamp + 120000L
+                        )
+
                         listOf(
                             ModelTripStop(
                                 name = "Start Point",
@@ -316,7 +390,8 @@ fun TrackingMode(
                                 endTime = startTimestamp + 60000,
                                 latitude = firstGps.latitude,
                                 longitude = firstGps.longitude,
-                                note = "Trip start point"
+                                note = "Trip start point",
+                                photos = autoPhotos
                             ),
                             ModelTripStop(
                                 name = "End Point",
@@ -329,6 +404,22 @@ fun TrackingMode(
                             )
                         )
                     } else emptyList()
+                }
+
+                val overallTripPhotoUris = getPhotosTakenDuringTimeRange(
+                    context,
+                    startTimestamp - 120000L,
+                    endTimestamp + 120000L
+                )
+
+                val overallTripPhotos = overallTripPhotoUris.map { uriString ->
+                    TripPhoto(
+                        sourceString = uriString,
+                        latitude = recordedStops.firstOrNull()?.latitude ?: 0.0,
+                        longitude = recordedStops.firstOrNull()?.longitude ?: 0.0,
+                        stopId = null,
+                        caption = "Photo taken during $tripName"
+                    )
                 }
 
                 val primaryLocation = recordedStops.firstOrNull()?.location
@@ -349,7 +440,7 @@ fun TrackingMode(
                     totalDurationMinutes = maxOf(1L, (endTimestamp - startTimestamp) / 60000),
                     stops = finalStops,
                     gpss = recordedGpsList.toList(),
-                    photos = emptyList()
+                    photos = overallTripPhotos
                 )
 
                 SampleTrips.saveTrip(savedTrip)
@@ -463,7 +554,7 @@ fun TrackingMode(
                 Text(
                     text = "End Trip",
                     fontSize = 18.sp,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.Bold
                 )
             }
         }

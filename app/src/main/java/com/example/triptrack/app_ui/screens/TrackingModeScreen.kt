@@ -1,4 +1,3 @@
-
 package com.example.triptrack.app_ui.screens
 
 import android.net.Uri
@@ -55,13 +54,15 @@ data class RecordedStopData(
     val number: Int,
     val time: String,
     val location: String,
-    val duration: Int
+    val duration: Int,
+    val latitude: Double = 0.0,
+    val longitude: Double = 0.0
 )
 
 private val RecordedStopsSaver = listSaver<SnapshotStateList<RecordedStopData>, List<Any>>(
     save = { stateList ->
         stateList.map { stop ->
-            listOf(stop.number, stop.time, stop.location, stop.duration)
+            listOf(stop.number, stop.time, stop.location, stop.duration, stop.latitude, stop.longitude)
         }
     },
     restore = { savedList ->
@@ -72,7 +73,31 @@ private val RecordedStopsSaver = listSaver<SnapshotStateList<RecordedStopData>, 
                     number = item[0] as Int,
                     time = item[1] as String,
                     location = item[2] as String,
-                    duration = item[3] as Int
+                    duration = item[3] as Int,
+                    latitude = if (item.size > 4) item[4] as Double else 0.0,
+                    longitude = if (item.size > 5) item[5] as Double else 0.0
+                )
+            )
+        }
+        snapshotList
+    }
+)
+
+private val RecordedGpsSaver = listSaver<SnapshotStateList<TripGPS>, List<Any>>(
+    save = { stateList ->
+        stateList.map { gps ->
+            listOf(gps.data, gps.latitude, gps.longitude, gps.timestamp)
+        }
+    },
+    restore = { savedList ->
+        val snapshotList = mutableStateListOf<TripGPS>()
+        savedList.forEach { item ->
+            snapshotList.add(
+                TripGPS(
+                    data = item[0] as Int,
+                    latitude = item[1] as Double,
+                    longitude = item[2] as Double,
+                    timestamp = item[3] as Long
                 )
             )
         }
@@ -107,6 +132,10 @@ fun TrackingMode(
 
     val recordedStops = rememberSaveable(saver = RecordedStopsSaver) {
         mutableStateListOf<RecordedStopData>()
+    }
+
+    val recordedGpsList = rememberSaveable(saver = RecordedGpsSaver) {
+        mutableStateListOf<TripGPS>()
     }
 
     val recordedTime = Timer(
@@ -162,12 +191,8 @@ fun TrackingMode(
         }
     }
 
-    val recordedGpsList = remember { mutableStateListOf<TripGPS>() }
-
     DisposableEffect(hasPermission, showEndTrip) {
-
         val listener = LocationListener { location ->
-
             latitude = location.latitude
             longitude = location.longitude
 
@@ -182,10 +207,11 @@ fun TrackingMode(
 
             val currentTime = location.time
 
-            val stopName = coordsToStopNames.entries.find { (coords, _) ->
-                abs(coords.lat - latitude) <= 0.0001 &&
-                        abs(coords.long - longitude) <= 0.0001
-            }?.value
+            val stopEntry = coordsToStopNames.entries.find { (coords, _) ->
+                abs(coords.lat - latitude) <= 0.0003 &&
+                        abs(coords.long - longitude) <= 0.0003
+            }
+            val stopName = stopEntry?.value
 
             if (stopName != currentStopName) {
                 currentStopName = stopName
@@ -197,6 +223,9 @@ fun TrackingMode(
                     }
 
                     if (!alreadyRecorded) {
+                        val stopLat = stopEntry.key.lat
+                        val stopLng = stopEntry.key.long
+
                         recordedStops.add(
                             RecordedStopData(
                                 number = recordedStops.size + 1,
@@ -205,7 +234,9 @@ fun TrackingMode(
                                     Locale.US
                                 ).format(Date(currentTime)),
                                 location = stopName,
-                                duration = 0
+                                duration = 0,
+                                latitude = stopLat,
+                                longitude = stopLng
                             )
                         )
                     }
@@ -266,13 +297,45 @@ fun TrackingMode(
                         address = stopData.location,
                         startTime = stopStart,
                         endTime = stopStart + (stopData.duration * 60 * 1000L),
+                        latitude = stopData.latitude,
+                        longitude = stopData.longitude,
                         note = "Recorded live during $tripName",
                         photos = emptyList()
                     )
                 }
 
+                val finalStops = if (modelStops.isNotEmpty()) modelStops else {
+                    if (recordedGpsList.isNotEmpty()) {
+                        val firstGps = recordedGpsList.first()
+                        val lastGps = recordedGpsList.last()
+                        listOf(
+                            ModelTripStop(
+                                name = "Start Point",
+                                address = String.format(Locale.US, "%.4f, %.4f", firstGps.latitude, firstGps.longitude),
+                                startTime = startTimestamp,
+                                endTime = startTimestamp + 60000,
+                                latitude = firstGps.latitude,
+                                longitude = firstGps.longitude,
+                                note = "Trip start point"
+                            ),
+                            ModelTripStop(
+                                name = "End Point",
+                                address = String.format(Locale.US, "%.4f, %.4f", lastGps.latitude, lastGps.longitude),
+                                startTime = endTimestamp - 60000,
+                                endTime = endTimestamp,
+                                latitude = lastGps.latitude,
+                                longitude = lastGps.longitude,
+                                note = "Trip end point"
+                            )
+                        )
+                    } else emptyList()
+                }
+
                 val primaryLocation = recordedStops.firstOrNull()?.location
-                    ?: if (latitude != 0.0) String.format(Locale.US, "%.4f, %.4f", latitude, longitude) else "Tracked Location"
+                    ?: if (recordedGpsList.isNotEmpty()) {
+                        val firstGps = recordedGpsList.first()
+                        String.format(Locale.US, "%.4f, %.4f", firstGps.latitude, firstGps.longitude)
+                    } else "Tracked Location"
 
                 val savedTrip = Trip(
                     id = (SampleTrips.trips.maxOfOrNull { it.id } ?: 0) + 1,
@@ -282,9 +345,9 @@ fun TrackingMode(
                     startTime = startTimestamp,
                     endTime = endTimestamp,
                     isFavorite = false,
-                    totalDistanceMeters = (recordedStops.size * 500).toDouble(),
+                    totalDistanceMeters = (recordedGpsList.size * 50).toDouble(),
                     totalDurationMinutes = maxOf(1L, (endTimestamp - startTimestamp) / 60000),
-                    stops = modelStops,
+                    stops = finalStops,
                     gpss = recordedGpsList.toList(),
                     photos = emptyList()
                 )

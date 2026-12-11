@@ -440,25 +440,19 @@ fun TrackingMode(
                     )
                 }
 
-                // Choose the first recorded stop as the trip location, or use the campus as a fallback.
-                val primaryLocation = if (recordedStops.isNotEmpty()) {
-                    "${recordedStops.first().location}, Newark, DE"
-                } else if (latitude != 0.0) {
-                    "University of Delaware, Newark, DE"
-                } else {
-                    "University of Delaware, Newark, DE"
-                }
+                // Overall trip region for University of Delaware, Newark, DE
+                val tripLocation = "University of Delaware, Newark, DE"
 
                 // Build the trip object with its stops, GPS readings, and other trip details.
                 val savedTrip = Trip(
                     id = (SampleTrips.trips.maxOfOrNull { it.id } ?: 0) + 1,
-                    name = tripName.ifBlank { "New Tracked Trip" },
-                    location = primaryLocation,
-                    description = "Recorded live on ${SimpleDateFormat("MMM d, yyyy", Locale.US).format(Date())}",
+                    name = tripName.ifBlank { "University of Delaware Trip" },
+                    location = tripLocation,
+                    description = "Recorded live at University of Delaware, Newark, DE on ${SimpleDateFormat("MMM d, yyyy", Locale.US).format(Date())}",
                     startTime = startTimestamp,
                     endTime = endTimestamp,
                     isFavorite = false,
-                    totalDistanceMeters = (recordedStops.size * 500).toDouble(),
+                    totalDistanceMeters = maxOf(500.0, (recordedStops.size * 500).toDouble()),
                     totalDurationMinutes = maxOf(1L, (endTimestamp - startTimestamp) / 60000),
                     stops = modelStops,
                     gpss = recordedGpsList.toList(),

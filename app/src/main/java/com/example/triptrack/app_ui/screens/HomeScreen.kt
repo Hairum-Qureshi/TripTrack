@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddAPhoto
+import androidx.compose.material.icons.filled.DirectionsRun
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -25,6 +26,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import com.example.triptrack.app_ui.screens.components.SpotlightScreenChoice
+import com.example.triptrack.classes.ActiveTrackingManager
 import com.example.triptrack.classes.SampleTrips
 
 private val brandPurple = Color(0xFF6750A4)
@@ -85,9 +87,16 @@ fun HomeScreen(
             }
         }
 
+        val isTracking = ActiveTrackingManager.isTrackingActive.value
+        val activeTripName = ActiveTrackingManager.activeTripName.value
+
         Card(
             onClick = {
-                navController.navigate("start_new_trip")
+                if (isTracking) {
+                    navController.navigate("tracking_mode/${Uri.encode(activeTripName)}")
+                } else {
+                    navController.navigate("start_new_trip")
+                }
             },
             modifier = Modifier
                 .fillMaxWidth()
@@ -109,7 +118,7 @@ fun HomeScreen(
                     Spacer(modifier = Modifier.height(4.dp))
 
                     Text(
-                        text = "Start a New Trip",
+                        text = if (isTracking) "View Tracking Progress" else "Start a New Trip",
                         fontSize = 24.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = Color.White
@@ -118,7 +127,7 @@ fun HomeScreen(
                     Spacer(modifier = Modifier.height(2.dp))
 
                     Text(
-                        text = "Track stops, photos & places live",
+                        text = if (isTracking) "Live trip in progress: $activeTripName" else "Track stops, photos & places live",
                         fontSize = 13.sp,
                         color = lightPurpleText
                     )
@@ -136,8 +145,8 @@ fun HomeScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Add,
-                            contentDescription = "Start New Trip",
+                            imageVector = if (isTracking) Icons.Default.DirectionsRun else Icons.Default.Add,
+                            contentDescription = if (isTracking) "View Tracking Progress" else "Start New Trip",
                             tint = brandPurple,
                             modifier = Modifier.size(32.dp)
                         )

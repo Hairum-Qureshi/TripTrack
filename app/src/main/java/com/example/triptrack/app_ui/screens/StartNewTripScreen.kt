@@ -14,6 +14,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
@@ -22,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.triptrack.app_ui.screens.components.ScreenHeader
+import com.example.triptrack.classes.ActiveTrackingManager
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -172,11 +174,15 @@ fun StartNewTrip(
             )
         }
 
+        val context = LocalContext.current
+
         Button(
             onClick = {
                 keyboardController?.hide()
                 focusManager.clearFocus()
-                navController.navigate("tracking_mode/${Uri.encode(tripName.text as String?)}")
+                val name = tripName.text.toString()
+                ActiveTrackingManager.startTracking(context, name)
+                navController.navigate("tracking_mode/${Uri.encode(name)}")
             },
             enabled = tripName.text.isNotBlank() &&
                     (!hasTripLength ||

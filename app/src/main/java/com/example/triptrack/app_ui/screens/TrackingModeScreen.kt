@@ -122,21 +122,44 @@ fun getPhotosTakenDuringTimeRange(
     endTime: Long
 ): List<String> {
     val photoUris = mutableListOf<String>()
+
+    val mediaPerm = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        Manifest.permission.READ_MEDIA_IMAGES
+    } else {
+        Manifest.permission.READ_EXTERNAL_STORAGE
+    }
+
+    val hasMediaPermission = ContextCompat.checkSelfPermission(
+        context,
+        mediaPerm
+    ) == PackageManager.PERMISSION_GRANTED
+
+    if (!hasMediaPermission) {
+        return photoUris
+    }
+
     val projection = arrayOf(
         MediaStore.Images.Media._ID,
         MediaStore.Images.Media.DATE_TAKEN,
         MediaStore.Images.Media.DATE_ADDED
     )
 
-    val startSec = startTime / 1000L
-    val endSec = endTime / 1000L
+    val minMs = startTime - (5 * 60 * 1000L)
+    val maxMs = endTime + (5 * 60 * 1000L)
 
-    val selection = "(${MediaStore.Images.Media.DATE_TAKEN} >= ? AND ${MediaStore.Images.Media.DATE_TAKEN} <= ?) OR (${MediaStore.Images.Media.DATE_ADDED} >= ? AND ${MediaStore.Images.Media.DATE_ADDED} <= ?)"
+    val minSec = minMs / 1000L
+    val maxSec = maxMs / 1000L
+
+    val selection = """
+        (${MediaStore.Images.Media.DATE_TAKEN} >= ? AND ${MediaStore.Images.Media.DATE_TAKEN} <= ?) OR
+        (${MediaStore.Images.Media.DATE_TAKEN} >= ? AND ${MediaStore.Images.Media.DATE_TAKEN} <= ?) OR
+        (${MediaStore.Images.Media.DATE_ADDED} >= ? AND ${MediaStore.Images.Media.DATE_ADDED} <= ?)
+    """.trimIndent()
+
     val selectionArgs = arrayOf(
-        startTime.toString(),
-        endTime.toString(),
-        startSec.toString(),
-        endSec.toString()
+        minMs.toString(), maxMs.toString(),
+        minSec.toString(), maxSec.toString(),
+        minSec.toString(), maxSec.toString()
     )
 
     try {
@@ -145,7 +168,7 @@ fun getPhotosTakenDuringTimeRange(
             projection,
             selection,
             selectionArgs,
-            "${MediaStore.Images.Media.DATE_TAKEN} ASC"
+            "${MediaStore.Images.Media.DATE_ADDED} DESC"
         )?.use { cursor ->
             val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID)
             while (cursor.moveToNext()) {
@@ -154,11 +177,58 @@ fun getPhotosTakenDuringTimeRange(
                     MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
                     id
                 )
-                photoUris.add(contentUri.toString())
+                val uriStr = contentUri.toString()
+                if (!photoUris.contains(uriStr)) {
+                    photoUris.add(uriStr)
+                }
             }
         }
     } catch (e: Exception) {
         e.printStackTrace()
+    }
+
+    // Fallback: If time-range selection returned empty, check 10 most recent photos from MediaStore
+    if (photoUris.isEmpty()) {
+        try {
+            context.contentResolver.query(
+                MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                projection,
+                null,
+                null,
+                "${MediaStore.Images.Media.DATE_ADDED} DESC LIMIT 10"
+            )?.use { cursor ->
+                val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID)
+                val dateTakenCol = cursor.getColumnIndex(MediaStore.Images.Media.DATE_TAKEN)
+                val dateAddedCol = cursor.getColumnIndex(MediaStore.Images.Media.DATE_ADDED)
+
+                while (cursor.moveToNext()) {
+                    val id = cursor.getLong(idColumn)
+                    val dateTaken = if (dateTakenCol >= 0) cursor.getLong(dateTakenCol) else 0L
+                    val dateAdded = if (dateAddedCol >= 0) cursor.getLong(dateAddedCol) else 0L
+
+                    val timestampMs = when {
+                        dateTaken > 1000000000000L -> dateTaken
+                        dateTaken > 1000000000L -> dateTaken * 1000L
+                        dateAdded > 1000000000000L -> dateAdded
+                        dateAdded > 1000000000L -> dateAdded * 1000L
+                        else -> 0L
+                    }
+
+                    if (timestampMs == 0L || (timestampMs in (minMs - 600000L)..(maxMs + 600000L))) {
+                        val contentUri = ContentUris.withAppendedId(
+                            MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                            id
+                        )
+                        val uriStr = contentUri.toString()
+                        if (!photoUris.contains(uriStr)) {
+                            photoUris.add(uriStr)
+                        }
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 
     return photoUris
@@ -216,6 +286,12 @@ fun TrackingMode(
         mutableDoubleStateOf(0.0)
     }
 
+    val mediaPermission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        Manifest.permission.READ_MEDIA_IMAGES
+    } else {
+        Manifest.permission.READ_EXTERNAL_STORAGE
+    }
+
     var hasPermission by remember {
         mutableStateOf(
             ContextCompat.checkSelfPermission(
@@ -225,10 +301,13 @@ fun TrackingMode(
         )
     }
 
-    val mediaPermission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        Manifest.permission.READ_MEDIA_IMAGES
-    } else {
-        Manifest.permission.READ_EXTERNAL_STORAGE
+    var hasMediaPermission by remember {
+        mutableStateOf(
+            ContextCompat.checkSelfPermission(
+                context,
+                mediaPermission
+            ) == PackageManager.PERMISSION_GRANTED
+        )
     }
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -236,10 +315,12 @@ fun TrackingMode(
     ) { permissions ->
         hasPermission =
             permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true
+        hasMediaPermission =
+            permissions[mediaPermission] == true
     }
 
     LaunchedEffect(Unit) {
-        if (!hasPermission) {
+        if (!hasPermission || !hasMediaPermission) {
             permissionLauncher.launch(
                 arrayOf(
                     Manifest.permission.ACCESS_FINE_LOCATION,

@@ -13,6 +13,7 @@ import com.example.triptrack.GlobeWebViewHolder
 @Composable
 fun InteractiveGlobe(
     modifier: Modifier = Modifier,
+    placesJson: String = "",
     onLocationSelected: (String) -> Unit
 ) {
     val context = LocalContext.current
@@ -34,8 +35,11 @@ fun InteractiveGlobe(
             (webView.parent as? ViewGroup)?.removeView(webView)
             webView
         },
-        update = { _ ->
-            // WebView is cached and persistent
+        update = { wv ->
+            if (placesJson.isNotBlank()) {
+                val escapedJson = placesJson.replace("'", "\\'")
+                wv.evaluateJavascript("if (window.updatePlaces) window.updatePlaces('$escapedJson');", null)
+            }
         }
     )
 }

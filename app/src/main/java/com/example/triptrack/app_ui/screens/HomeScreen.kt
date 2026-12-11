@@ -195,7 +195,7 @@ fun TripSpotlightFeed(
                     }
 
                     val photoUrl = trip.photos.firstOrNull()?.sourceString
-                        ?: trip.stops.flatMap { it.photos }.firstOrNull()
+                        ?: trip.stops.firstNotNullOfOrNull { it.photos.firstOrNull() }
 
                     if (photoUrl != null) {
                         // Stretched image fitting container
@@ -208,37 +208,11 @@ fun TripSpotlightFeed(
                                 .height(200.dp)
                         )
                     } else {
-                        // Placeholder when trip has no photos yet
-                        Box(
+                        TripImagePlaceholder(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(160.dp)
-                                .background(Color(0xFFE8E4ED)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.AddAPhoto,
-                                    contentDescription = "Add Photo",
-                                    tint = brandPurple,
-                                    modifier = Modifier.size(32.dp)
-                                )
-                                Spacer(modifier = Modifier.height(6.dp))
-                                Text(
-                                    text = "No photos added yet",
-                                    fontSize = 14.sp,
-                                    color = Color.DarkGray,
-                                    fontWeight = FontWeight.Medium
-                                )
-                                Text(
-                                    text = "Tap to view trip & add photos to set spotlight",
-                                    fontSize = 12.sp,
-                                    color = Color.Gray
-                                )
-                            }
-                        }
+                                .height(200.dp)
+                        )
                     }
                 }
             }
@@ -311,13 +285,19 @@ fun FriendsTripsFeed(
                     }
 
                     val photoUrl = trip.photos.firstOrNull()?.sourceString
-                        ?: trip.stops.flatMap { it.photos }.firstOrNull()
+                        ?: trip.stops.firstNotNullOfOrNull { it.photos.firstOrNull() }
 
                     if (photoUrl != null) {
                         AsyncImage(
                             model = photoUrl,
                             contentDescription = trip.photos.firstOrNull()?.caption ?: "Trip Picture",
                             contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(200.dp)
+                        )
+                    } else {
+                        TripImagePlaceholder(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(200.dp)

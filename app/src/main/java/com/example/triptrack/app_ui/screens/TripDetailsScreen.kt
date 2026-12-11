@@ -87,7 +87,7 @@ fun TripDetailsScreen(
                         onBack()
                     }
                 ) {
-                    Text("Delete", color = Color.Red)
+                    Text("Delete", color = Color(0xFFB3261E))
                 }
             },
             dismissButton = {
@@ -308,7 +308,7 @@ fun TripDetailsScreen(
         Column( // button three
             modifier = Modifier
                 .fillMaxWidth()
-                .background(color = Color.Red, shape = RoundedCornerShape(20.dp))
+                .background(color = Color(0xFFB3261E), shape = RoundedCornerShape(20.dp))
                 .clickable { showDeleteDialog = true }
                 .padding(vertical = 12.dp, horizontal = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally

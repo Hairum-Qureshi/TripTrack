@@ -1,8 +1,17 @@
-
 package com.example.triptrack.app_ui.screens
 
+import android.Manifest
+import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -13,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -21,8 +31,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 
 private val settingsPurple = Color(0xFF6750A4)
 
@@ -96,6 +112,44 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 "auto_organize", true
             )
         )
+    }
+
+    var permissionDeniedCount by rememberSaveable { mutableIntStateOf(0) }
+
+    var hasPermission by remember {
+        mutableStateOf(
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+        )
+    }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                hasPermission = ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.ACCESS_FINE_LOCATION
+                ) == PackageManager.PERMISSION_GRANTED
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        val isGranted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true
+                || permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+        hasPermission = isGranted
+        if (!isGranted) {
+            permissionDeniedCount++
+        }
     }
 
     BackHandler(enabled = currentPage != "Settings") {
@@ -184,6 +238,111 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
 
             "Tracking and Recording" -> {
 
+                if (!hasPermission) {
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 12.dp),
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = Color(0xFFFFF0F0)
+                        ),
+                        border = BorderStroke(1.dp, Color(0xFFB3261E))
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(20.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.LocationOn,
+                                contentDescription = null,
+                                tint = Color(0xFFB3261E),
+                                modifier = Modifier.size(52.dp)
+                            )
+
+                            Spacer(modifier = Modifier.height(12.dp))
+
+                            Text(
+                                text = "Location Permission Required",
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.Black,
+                                textAlign = TextAlign.Center
+                            )
+
+                            Spacer(modifier = Modifier.height(8.dp))
+
+                            Text(
+                                text = "TripTrack needs access to your location to automatically record your stops and track your trip.",
+                                fontSize = 14.sp,
+                                color = Color.DarkGray,
+                                textAlign = TextAlign.Center
+                            )
+
+                            Spacer(modifier = Modifier.height(20.dp))
+
+                            Button(
+                                onClick = {
+                                    val activity = context.findActivity()
+                                    val showRationale = activity?.let {
+                                        ActivityCompat.shouldShowRequestPermissionRationale(it, Manifest.permission.ACCESS_FINE_LOCATION)
+                                    } ?: true
+
+                                    if (permissionDeniedCount > 0 && !showRationale) {
+                                        openAppSettings(context)
+                                    } else {
+                                        permissionLauncher.launch(
+                                            arrayOf(
+                                                Manifest.permission.ACCESS_FINE_LOCATION,
+                                                Manifest.permission.ACCESS_COARSE_LOCATION
+                                            )
+                                        )
+                                    }
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(48.dp),
+                                shape = RoundedCornerShape(14.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = settingsPurple,
+                                    contentColor = Color.White
+                                )
+                            ) {
+                                Text(
+                                    text = "Grant Permission",
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(8.dp))
+
+                            OutlinedButton(
+                                onClick = {
+                                    openAppSettings(context)
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(48.dp),
+                                shape = RoundedCornerShape(14.dp),
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    contentColor = settingsPurple
+                                )
+                            ) {
+                                Text(
+                                    text = "Open App Settings",
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
+
                 SettingsSectionTitle("Location Accuracy")
 
                 Text(
@@ -200,10 +359,6 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                             selected = accuracy == option,
                             onClick = {
                                 accuracy = option
-
-                                preferences.edit()
-                                    .putString("accuracy", option)
-                                    .apply()
                             }
                         )
                     }
@@ -219,12 +374,6 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                     checked = backgroundTracking,
                     onCheckedChange = {
                         backgroundTracking = it
-
-                        preferences.edit()
-                            .putBoolean(
-                                "background_tracking", it
-                            )
-                            .apply()
                     }
                 )
 
@@ -239,12 +388,6 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                     checked = automaticStops,
                     onCheckedChange = {
                         automaticStops = it
-
-                        preferences.edit()
-                            .putBoolean(
-                                "automatic_stops", it
-                            )
-                            .apply()
                     }
                 )
 
@@ -269,15 +412,39 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                             selected = stopDuration == option,
                             onClick = {
                                 stopDuration = option
-
-                                preferences.edit()
-                                    .putString(
-                                        "stop_duration", option
-                                    )
-                                    .apply()
                             }
                         )
                     }
+                }
+
+                Spacer(modifier = Modifier.height(28.dp))
+
+                Button(
+                    onClick = {
+                        preferences.edit()
+                            .putString("accuracy", accuracy)
+                            .putBoolean("background_tracking", backgroundTracking)
+                            .putBoolean("automatic_stops", automaticStops)
+                            .putString("stop_duration", stopDuration)
+                            .apply()
+
+                        currentPage = "Settings"
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = settingsPurple,
+                        contentColor = Color.White
+                    ),
+                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
+                ) {
+                    Text(
+                        text = "Save Changes",
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
                 }
             }
 
@@ -301,13 +468,34 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                         selected = distanceUnit == option,
                         onClick = {
                             distanceUnit = option
-
-                            preferences.edit()
-                                .putString(
-                                    "distance_unit", option
-                                )
-                                .apply()
                         }
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(28.dp))
+
+                Button(
+                    onClick = {
+                        preferences.edit()
+                            .putString("distance_unit", distanceUnit)
+                            .apply()
+
+                        currentPage = "Settings"
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = settingsPurple,
+                        contentColor = Color.White
+                    ),
+                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
+                ) {
+                    Text(
+                        text = "Save Changes",
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.SemiBold
                     )
                 }
             }
@@ -334,12 +522,6 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                         selected = imageQuality == option,
                         onClick = {
                             imageQuality = option
-
-                            preferences.edit()
-                                .putString(
-                                    "image_quality", option
-                                )
-                                .apply()
                         }
                     )
                 }
@@ -355,12 +537,6 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                     checked = autoOrganize,
                     onCheckedChange = {
                         autoOrganize = it
-
-                        preferences.edit()
-                            .putBoolean(
-                                "auto_organize", it
-                            )
-                            .apply()
                     }
                 )
 
@@ -381,6 +557,34 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                     fontSize = 13.sp,
                     color = Color.Gray
                 )
+
+                Spacer(modifier = Modifier.height(28.dp))
+
+                Button(
+                    onClick = {
+                        preferences.edit()
+                            .putString("image_quality", imageQuality)
+                            .putBoolean("auto_organize", autoOrganize)
+                            .apply()
+
+                        currentPage = "Settings"
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = settingsPurple,
+                        contentColor = Color.White
+                    ),
+                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
+                ) {
+                    Text(
+                        text = "Save Changes",
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
             }
         }
 
@@ -536,4 +740,21 @@ private fun SettingsSwitchOption(
             )
         )
     }
+}
+
+private fun openAppSettings(context: Context) {
+    val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+        data = Uri.fromParts("package", context.packageName, null)
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+    context.startActivity(intent)
+}
+
+private fun Context.findActivity(): Activity? {
+    var ctx = this
+    while (ctx is ContextWrapper) {
+        if (ctx is Activity) return ctx
+        ctx = ctx.baseContext
+    }
+    return null
 }

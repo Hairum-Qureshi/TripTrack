@@ -47,6 +47,7 @@ import com.example.triptrack.app_ui.screens.components.AnimatedWalkingPerson
 import com.example.triptrack.app_ui.screens.components.TripStop
 import com.example.triptrack.app_ui.screens.components.WaitingForStop
 import com.example.triptrack.app_ui.screens.components.Timer
+import com.example.triptrack.classes.ActiveTrackingManager
 import com.example.triptrack.classes.SampleTrips
 import com.example.triptrack.classes.Trip
 import com.example.triptrack.classes.TripGPS
@@ -70,60 +71,6 @@ data class RecordedStopData(
     val duration: Int,
     val latitude: Double = 0.0,
     val longitude: Double = 0.0
-)
-
-private val RecordedStopsSaver = listSaver<SnapshotStateList<RecordedStopData>, List<Any>>(
-    save = { stateList ->
-        stateList.map { stop ->
-            listOf(stop.number, stop.time, stop.location, stop.duration, stop.latitude, stop.longitude)
-        }
-    },
-    restore = { savedList ->
-        val snapshotList = mutableStateListOf<RecordedStopData>()
-        savedList.forEach { item ->
-            snapshotList.add(
-                RecordedStopData(
-                    number = item[0] as Int,
-                    time = item[1] as String,
-                    location = item[2] as String,
-                    duration = item[3] as Int,
-                    latitude = if (item.size > 4) item[4] as Double else 0.0,
-                    longitude = if (item.size > 5) item[5] as Double else 0.0
-                )
-            )
-        }
-        snapshotList
-    }
-)
-
-private val RecordedGpsSaver = listSaver<SnapshotStateList<TripGPS>, List<Any>>(
-    save = { stateList ->
-        stateList.map { gps ->
-            listOf(gps.data, gps.latitude, gps.longitude, gps.timestamp)
-        }
-    },
-    restore = { savedList ->
-        val snapshotList = mutableStateListOf<TripGPS>()
-        savedList.forEach { item ->
-            snapshotList.add(
-                TripGPS(
-                    data = item[0] as Int,
-                    latitude = item[1] as Double,
-                    longitude = item[2] as Double,
-                    timestamp = item[3] as Long
-                )
-            )
-        }
-        snapshotList
-    }
-)
-
-// Known campus locations that the app can recognize using GPS coordinates.
-private val coordsToStopNames = mapOf<Coords, String>(
-    Coords(39.680696584813376, -75.75304218976858) to "Gore Hall",
-    Coords(39.680625398838075, -75.75540970141428) to "Purnell Hall",
-    Coords(39.68081531138204, -75.75426171602537) to "Smith Hall",
-    Coords(39.68146625200959, -75.75426524830945) to "Kirkbride Hall"
 )
 
 fun getPhotosTakenDuringTimeRange(
@@ -197,6 +144,7 @@ fun getPhotosTakenDuringTimeRange(
         e.printStackTrace()
     }
 
+    // Fallback: If time-range selection returned empty, check 10 most recent photos from MediaStore
     if (photoUris.isEmpty()) {
         try {
             context.contentResolver.query(
@@ -253,47 +201,22 @@ fun TrackingMode(
 
     val context = LocalContext.current
 
-    var showEndTrip by rememberSaveable {
-        mutableStateOf(false)
+    // Initialize or continue active tracking in ActiveTrackingManager
+    LaunchedEffect(tripName) {
+        if (!ActiveTrackingManager.isTrackingActive.value) {
+            ActiveTrackingManager.startTracking(context, tripName)
+        }
     }
 
-    val trackingStartTimeMillis by rememberSaveable {
-        mutableLongStateOf(SystemClock.elapsedRealtime())
-    }
-
-    val recordedStops = rememberSaveable(saver = RecordedStopsSaver) {
-        mutableStateListOf<RecordedStopData>()
-    }
-
-    val recordedGpsList = rememberSaveable(saver = RecordedGpsSaver) {
-        mutableStateListOf<TripGPS>()
-    }
+    var showEndTrip by ActiveTrackingManager.showEndTrip
+    val trackingStartTimeMillis = ActiveTrackingManager.trackingStartTimeMillis.longValue
+    val recordedStops = ActiveTrackingManager.recordedStops
+    val activeName = ActiveTrackingManager.activeTripName.value.ifBlank { tripName }
 
     val recordedTime = Timer(
         isPaused = showEndTrip,
         startTimeMillis = trackingStartTimeMillis
     )
-
-    var currentStopName by rememberSaveable {
-        mutableStateOf<String?>(null)
-    }
-
-    var arrivalTime by rememberSaveable {
-        mutableLongStateOf(0L)
-    }
-
-    val locationManager = remember {
-        context.getSystemService(Context.LOCATION_SERVICE)
-                as LocationManager
-    }
-
-    var latitude by rememberSaveable {
-        mutableDoubleStateOf(0.0)
-    }
-
-    var longitude by rememberSaveable {
-        mutableDoubleStateOf(0.0)
-    }
 
     var permissionDeniedCount by rememberSaveable { mutableIntStateOf(0) }
 
@@ -335,6 +258,10 @@ fun TrackingMode(
                     context,
                     mediaPermission
                 ) == PackageManager.PERMISSION_GRANTED
+
+                if (hasPermission && ActiveTrackingManager.isTrackingActive.value) {
+                    ActiveTrackingManager.startGpsUpdates(context)
+                }
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -354,10 +281,12 @@ fun TrackingMode(
         hasMediaPermission = permissions[mediaPermission] == true
         if (!isGranted) {
             permissionDeniedCount++
+        } else if (ActiveTrackingManager.isTrackingActive.value) {
+            ActiveTrackingManager.startGpsUpdates(context)
         }
     }
 
-    // Run when this screen first enters composition and ask for permission if needed. (This is kinda like React's useEffect hook)
+    // Run when this screen first enters composition and ask for permission if needed.
     LaunchedEffect(Unit) {
         if (!hasPermission || !hasMediaPermission) {
             permissionLauncher.launch(
@@ -367,99 +296,8 @@ fun TrackingMode(
                     mediaPermission
                 )
             )
-        }
-    }
-
-    // Restart this effect when permission changes or the end-trip screen opens or closes.
-    DisposableEffect(hasPermission, showEndTrip) {
-        // This listener runs whenever Android delivers a new location reading.
-        val listener = LocationListener { location ->
-            latitude = location.latitude
-            longitude = location.longitude
-
-            // Save each GPS reading, including its coordinates and timestamp.
-            recordedGpsList.add(
-                TripGPS(
-                    data = recordedGpsList.size + 1,
-                    latitude = location.latitude,
-                    longitude = location.longitude,
-                    timestamp = location.time
-                )
-            )
-
-            val currentTime = location.time
-
-            // Find the first known stop within 0.0003 degrees of both GPS coordinates.
-            val stopEntry = coordsToStopNames.entries.find { (coords, _) ->
-                abs(coords.lat - latitude) <= 0.0003 &&
-                        abs(coords.long - longitude) <= 0.0003
-            }
-            val stopName = stopEntry?.value
-
-            // Reset the arrival time whenever the user enters or leaves a recognized stop.
-            if (stopName != currentStopName) {
-                currentStopName = stopName
-                arrivalTime = currentTime
-
-                if (stopName != null && stopEntry != null) {
-                    // Check whether this location is already in the list to avoid duplicate stops.
-                    val alreadyRecorded = recordedStops.any {
-                        it.location == stopName
-                    }
-
-                    // Record a new stop with its arrival time and an initial duration of zero.
-                    if (!alreadyRecorded) {
-                        val stopLat = stopEntry.key.lat
-                        val stopLng = stopEntry.key.long
-
-                        recordedStops.add(
-                            RecordedStopData(
-                                number = recordedStops.size + 1,
-                                time = SimpleDateFormat(
-                                    "h:mma",
-                                    Locale.US
-                                ).format(Date(currentTime)),
-                                location = stopName,
-                                duration = 0,
-                                latitude = stopLat,
-                                longitude = stopLng
-                            )
-                        )
-                    }
-                }
-            }
-
-            // Update how long the user has been at the current stop.
-            if (stopName != null) {
-                val durationMinutes =
-                    ((currentTime - arrivalTime) / 60000).toInt()
-
-                // Find the position of the current stop in the recorded stops list.
-                val index = recordedStops.indexOfFirst {
-                    it.location == stopName
-                }
-
-                // An index of -1 means the stop was not found. Otherwise, replace the stop with a copy containing the updated duration.
-                if (index != -1) {
-                    recordedStops[index] = recordedStops[index].copy(
-                        duration = durationMinutes
-                    )
-                }
-            }
-        }
-
-        // Only request GPS updates if permission is granted and the trip summary is closed.
-        if (hasPermission && !showEndTrip) {
-            locationManager.requestLocationUpdates(
-                LocationManager.GPS_PROVIDER,
-                1000L,
-                0f,
-                listener
-            )
-        }
-
-        onDispose {
-            locationManager.removeUpdates(listener)
+        } else if (ActiveTrackingManager.isTrackingActive.value) {
+            ActiveTrackingManager.startGpsUpdates(context)
         }
     }
 
@@ -585,110 +423,7 @@ fun TrackingMode(
             recordedTime = recordedTime,
             visitingMinutes = recordedStops.sumOf { it.duration },
             onEndAndSave = {
-                // Get the current time and use the elapsed timer to estimate when tracking started.
-                val endTimestamp = System.currentTimeMillis()
-                val startTimestamp = if (trackingStartTimeMillis > 0) {
-                    System.currentTimeMillis() - (SystemClock.elapsedRealtime() - trackingStartTimeMillis)
-                } else {
-                    endTimestamp - (recordedStops.sumOf { it.duration } * 60 * 1000L)
-                }
-
-                // Converts the recorded stops into the TripStop model used when saving a trip.
-                val modelStops = recordedStops.map { stopData ->
-                    // Estimate each stop's start time using its position in the list.
-                    val stopStart = startTimestamp + (stopData.number * 60 * 1000L)
-                    val stopEnd = stopStart + (maxOf(1, stopData.duration) * 60 * 1000L)
-
-                    val autoPhotos = getPhotosTakenDuringTimeRange(
-                        context,
-                        stopStart - 120000L,
-                        stopEnd + 120000L
-                    )
-
-                    // Use the known stop coordinates, or fall back to default coordinates.
-                    ModelTripStop(
-                        name = stopData.location,
-                        address = "${stopData.location}, Newark, DE",
-                        startTime = stopStart,
-                        endTime = stopEnd,
-                        latitude = if (stopData.latitude != 0.0) stopData.latitude else 39.6807,
-                        longitude = if (stopData.longitude != 0.0) stopData.longitude else -75.7530,
-                        note = "Recorded live during $tripName",
-                        photos = autoPhotos
-                    )
-                }
-
-                val finalStops = if (modelStops.isNotEmpty()) modelStops else {
-                    if (recordedGpsList.isNotEmpty()) {
-                        val firstGps = recordedGpsList.first()
-                        val lastGps = recordedGpsList.last()
-
-                        val autoPhotos = getPhotosTakenDuringTimeRange(
-                            context,
-                            startTimestamp - 120000L,
-                            endTimestamp + 120000L
-                        )
-
-                        listOf(
-                            ModelTripStop(
-                                name = "Start Point",
-                                address = String.format(Locale.US, "%.4f, %.4f", firstGps.latitude, firstGps.longitude),
-                                startTime = startTimestamp,
-                                endTime = startTimestamp + 60000,
-                                latitude = firstGps.latitude,
-                                longitude = firstGps.longitude,
-                                note = "Trip start point",
-                                photos = autoPhotos
-                            ),
-                            ModelTripStop(
-                                name = "End Point",
-                                address = String.format(Locale.US, "%.4f, %.4f", lastGps.latitude, lastGps.longitude),
-                                startTime = endTimestamp - 60000,
-                                endTime = endTimestamp,
-                                latitude = lastGps.latitude,
-                                longitude = lastGps.longitude,
-                                note = "Trip end point"
-                            )
-                        )
-                    } else emptyList()
-                }
-
-                val overallTripPhotoUris = getPhotosTakenDuringTimeRange(
-                    context,
-                    startTimestamp - 120000L,
-                    endTimestamp + 120000L
-                )
-
-                val overallTripPhotos = overallTripPhotoUris.map { uriString ->
-                    TripPhoto(
-                        sourceString = uriString,
-                        latitude = recordedStops.firstOrNull()?.latitude ?: 39.6807,
-                        longitude = recordedStops.firstOrNull()?.longitude ?: -75.7530,
-                        stopId = null,
-                        caption = "Photo taken during $tripName"
-                    )
-                }
-
-                // Overall trip region for University of Delaware, Newark, DE
-                val tripLocation = "University of Delaware, Newark, DE"
-
-                // Build the trip object with its stops, GPS readings, and other trip details.
-                val savedTrip = Trip(
-                    id = (SampleTrips.trips.maxOfOrNull { it.id } ?: 0) + 1,
-                    name = tripName.ifBlank { "University of Delaware Trip" },
-                    location = tripLocation,
-                    description = "Recorded live at University of Delaware, Newark, DE on ${SimpleDateFormat("MMM d, yyyy", Locale.US).format(Date())}",
-                    startTime = startTimestamp,
-                    endTime = endTimestamp,
-                    isFavorite = false,
-                    totalDistanceMeters = maxOf(500.0, (recordedGpsList.size * 50).toDouble()),
-                    totalDurationMinutes = maxOf(1L, (endTimestamp - startTimestamp) / 60000),
-                    stops = finalStops,
-                    gpss = recordedGpsList.toList(),
-                    photos = overallTripPhotos
-                )
-
-                SampleTrips.saveTrip(savedTrip)
+                ActiveTrackingManager.endTrackingAndSave(context)
 
                 navController.navigate(Destination.HOME.route) {
                     popUpTo(Destination.HOME.route) { inclusive = true }
@@ -705,7 +440,7 @@ fun TrackingMode(
                 .padding(horizontal = 24.dp, vertical = 24.dp)
         ) {
             Text(
-                text = tripName,
+                text = activeName,
                 fontSize = 32.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.fillMaxWidth(),

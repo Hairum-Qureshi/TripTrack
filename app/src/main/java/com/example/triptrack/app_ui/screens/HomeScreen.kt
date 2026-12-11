@@ -10,6 +10,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AddAPhoto
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -195,6 +196,7 @@ fun TripSpotlightFeed(
 
                     val photoUrl = trip.photos.firstOrNull()?.sourceString
                         ?: trip.stops.firstNotNullOfOrNull { it.photos.firstOrNull() }
+
                     if (photoUrl != null) {
                         // Stretched image fitting container
                         AsyncImage(
@@ -284,6 +286,7 @@ fun FriendsTripsFeed(
 
                     val photoUrl = trip.photos.firstOrNull()?.sourceString
                         ?: trip.stops.firstNotNullOfOrNull { it.photos.firstOrNull() }
+
                     if (photoUrl != null) {
                         AsyncImage(
                             model = photoUrl,

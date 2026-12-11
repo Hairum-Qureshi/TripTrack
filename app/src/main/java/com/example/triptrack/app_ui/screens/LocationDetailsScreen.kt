@@ -113,10 +113,17 @@ fun LocationDetailsScreen(
         )
     }
 
-    // Launcher registered with an empty callback that voids the result
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
-    ) { /* Void / do nothing with the selected URI */ }
+    ) { uri ->
+        if (uri != null) {
+            val updatedPhotos = stop.photos.toMutableList().apply {
+                add(0, uri.toString())
+            }
+            stop.photos = updatedPhotos
+            SampleTrips.addPhotoToTrip(trip.name, uri.toString())
+        }
+    }
 
     Column(
         modifier = modifier

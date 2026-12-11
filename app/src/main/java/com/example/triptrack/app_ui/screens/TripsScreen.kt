@@ -426,6 +426,33 @@ private fun SavedTripDetails(
     onGallery: () -> Unit,
     onLocationClick: ((String) -> Unit)? = null
 ) {
+    var showDeleteDialog by remember { mutableStateOf(false) }
+
+    if (showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            title = { Text("Delete Trip") },
+            text = { Text("Are you sure you want to delete this trip?") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteDialog = false
+                        SampleTrips.deleteTrip(trip.name)
+                        onBack()
+                    }
+                ) {
+                    Text("Delete", color = Color(0xFFB3261E))
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showDeleteDialog = false }
+                ) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
 
     Column(
         modifier = Modifier
@@ -521,12 +548,26 @@ private fun SavedTripDetails(
             onClick = onGallery,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 12.dp),
+                .padding(top = 12.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = tripPurple
             )
         ) {
             Text("View Trip Gallery")
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Button(
+            onClick = { showDeleteDialog = true },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 8.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFFB3261E)
+            )
+        ) {
+            Text("Delete Trip")
         }
     }
 }

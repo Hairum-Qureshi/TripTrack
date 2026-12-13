@@ -77,14 +77,23 @@ remain available during the current application session.
 
 ## References
 
-- Android Developer Documentation:
-  https://developer.android.com/
+### Mapping & OpenStreetMap Resources
+- **OpenStreetMap**: [https://www.openstreetmap.org/](https://www.openstreetmap.org/) - Free wiki world map providing map data and tile services.
+- **OpenStreetMap Wiki**: [https://wiki.openstreetmap.org/](https://wiki.openstreetmap.org/) - Comprehensive community documentation on map features, tags, and tools.
+- **OpenStreetMap Tile Usage Policy**: [https://operations.osmfoundation.org/policies/tiles/](https://operations.osmfoundation.org/policies/tiles/) - Guidelines and usage policies for accessing OpenStreetMap tile servers.
+- **osmdroid (OpenStreetMap for Android)**: [https://github.com/osmdroid/osmdroid](https://github.com/osmdroid/osmdroid) - Open-source map library for Android applications.
 
-- Jetpack Compose:
-  https://developer.android.com/develop/ui/compose
+### Android Studio & Android Developer Documentation
+- **Android Studio User Guide**: [https://developer.android.com/studio/intro](https://developer.android.com/studio/intro) - Official guide for setting up, configuring, and using Android Studio.
+- **Android API Reference**: [https://developer.android.com/reference/](https://developer.android.com/reference/) - Official documentation for Android SDK APIs and packages.
+- **Android Location and GPS Guide**: [https://developer.android.com/develop/sensors-and-location/location](https://developer.android.com/develop/sensors-and-location/location) - Best practices for retrieving location data and managing permissions on Android.
+- **Android Jetpack Architecture**: [https://developer.android.com/topic/libraries/architecture](https://developer.android.com/topic/libraries/architecture) - Recommended architectural guidance and libraries (ViewModel, StateFlow, LiveData).
 
-- Compose Navigation:
-  https://developer.android.com/develop/ui/compose/navigation
+### Jetpack Compose & UI Documentation
+- **Jetpack Compose Documentation**: [https://developer.android.com/develop/ui/compose](https://developer.android.com/develop/ui/compose) - Modern declarative UI toolkit for Android development.
+- **Compose Navigation**: [https://developer.android.com/develop/ui/compose/navigation](https://developer.android.com/develop/ui/compose/navigation) - Navigating between composables and managing back stack state.
+- **Compose Layouts**: [https://developer.android.com/develop/ui/compose/layouts](https://developer.android.com/develop/ui/compose/layouts) - Building adaptive layouts, rows, columns, and custom layouts in Compose.
+- **Material Design 3**: [https://m3.material.io/](https://m3.material.io/) - Design system for creating accessible, beautiful UIs with Material 3.
 
-- Material Design 3:
-  https://m3.material.io/
+### Third-Party Libraries
+- **Coil (Coroutine Image Loader)**: [https://coil-kt.github.io/coil/compose/](https://coil-kt.github.io/coil/compose/) - Image loading library backed by Kotlin Coroutines for Jetpack Compose.

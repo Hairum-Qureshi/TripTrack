@@ -126,6 +126,7 @@ fun TripGalleryScreen(
     ) { uri ->
         if (uri != null) {
             try {
+                // request persistent URI access so picked photos remain accessible across app restarts
                 context.contentResolver.takePersistableUriPermission(
                     uri,
                     Intent.FLAG_GRANT_READ_URI_PERMISSION

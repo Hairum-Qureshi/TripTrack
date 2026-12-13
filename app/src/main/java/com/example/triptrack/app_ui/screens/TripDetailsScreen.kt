@@ -63,6 +63,7 @@ fun TripDetailsScreen(
     }
 
     val allTripPhotos = remember(trip) {
+        // combine overall trip photos and stop photos into a single carousel list without duplicates
         val photosFromTrip = trip.photos.map { photo ->
             Pair(photo.sourceString, photo.caption.ifBlank { trip.name })
         }

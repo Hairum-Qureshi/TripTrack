@@ -337,6 +337,7 @@ fun EditLocationDetailsScreen(
     }
 }
 
+// convert 12-hour formatted time strings (e.g. "2:30 PM") into 24-hour values for the TimePicker
 private fun parseTo24HourAndMinute(timeStr: String): Pair<Int, Int> {
     try {
         val parts = timeStr.trim().split(" ", ":")

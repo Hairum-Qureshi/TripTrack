@@ -82,6 +82,7 @@ fun EditTripScreen(
 
     val formattedDateText = remember(selectedStartDateMillis, selectedEndDateMillis) {
         val sdf = SimpleDateFormat("MMM. d, yyyy", Locale.US)
+        // force UTC so formatted date strings line up with the date range picker
         sdf.timeZone = TimeZone.getTimeZone("UTC")
         val startStr = sdf.format(Date(selectedStartDateMillis))
         val end = selectedEndDateMillis

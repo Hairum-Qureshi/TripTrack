@@ -117,6 +117,7 @@ fun TripsScreen(
         val matchesFilter = if (selectedFilter == "Favorites") tripItem.isFavorite else true
 
         val matchesStartDate = filterStartDateMillis == null || tripItem.startTime >= filterStartDateMillis!!
+        // add 24 hours minus 1 ms so the end date filter includes events through the end of that day
         val matchesEndDate = filterEndDateMillis == null || tripItem.startTime <= (filterEndDateMillis!! + 86399999L)
 
         matchesSearch && matchesFilter && matchesStartDate && matchesEndDate

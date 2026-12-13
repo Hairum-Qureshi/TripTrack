@@ -62,6 +62,7 @@ private fun OpenStreetMapTripView(
     }
 
     LaunchedEffect(selectedStopNumber, webViewRef) {
+        // tell Leaflet in JavaScript to highlight and center the clicked stop pin
         webViewRef?.evaluateJavascript("highlightPin($selectedStopNumber);", null)
     }
 

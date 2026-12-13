@@ -9,6 +9,7 @@ class GlobeBridge(
 ) {
     @JavascriptInterface
     fun selectLocation(location: String) {
+        // JS interface calls run on a background thread, so post back to main thread for UI updates
         Handler(Looper.getMainLooper()).post {
             onLocationSelected(location)
         }

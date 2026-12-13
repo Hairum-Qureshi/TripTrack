@@ -32,12 +32,14 @@ fun InteractiveGlobe(
     AndroidView(
         modifier = modifier,
         factory = {
+            // detach from previous parent before re-attaching to this Compose view
             (webView.parent as? ViewGroup)?.removeView(webView)
             webView
         },
         update = { wv ->
             if (placesJson.isNotBlank()) {
                 val escapedJson = placesJson.replace("'", "\\'")
+                // update globe pins directly in JS so the webview doesn't need to reload
                 wv.evaluateJavascript("if (window.updatePlaces) window.updatePlaces('$escapedJson');", null)
             }
         }

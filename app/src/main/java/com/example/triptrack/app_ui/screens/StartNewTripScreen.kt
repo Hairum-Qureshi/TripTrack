@@ -262,6 +262,7 @@ private fun formatTripDate(timestamp: Long): String {
         Locale.getDefault()
     )
 
+    // use UTC so date pickers don't display off by one day due to local timezone offset
     formatter.timeZone = TimeZone.getTimeZone("UTC")
 
     return formatter.format(Date(timestamp))

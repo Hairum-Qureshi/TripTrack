@@ -16,6 +16,7 @@ fun Timer(
     isPaused: Boolean = false,
     startTimeMillis: Long = rememberSaveable { SystemClock.elapsedRealtime() },
 ): String {
+    // use elapsedRealtime so the timer stays accurate across screen recompositions and system time updates
     var elapsedSeconds by remember {
         mutableLongStateOf((SystemClock.elapsedRealtime() - startTimeMillis) / 1000)
     }

@@ -121,6 +121,7 @@ fun LocationDetailsScreen(
                 add(uri.toString())
             }
             stop.photos = updatedPhotos
+            // attach photo to both this stop and the overall trip so it shows everywhere
             SampleTrips.addPhotoToTrip(trip.name, uri.toString())
         }
     }

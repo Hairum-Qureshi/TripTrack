@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.webkit.WebSettings
 import android.webkit.WebView
 
+// reuse a single webview instance so the 3D globe doesn't reload and lag when switching tabs
 @SuppressLint("StaticFieldLeak")
 object GlobeWebViewHolder {
     private var cachedWebView: WebView? = null

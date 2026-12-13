@@ -81,6 +81,7 @@ object ActiveTrackingManager {
 
             val currentTime = location.time
 
+            // check if current GPS location is within ~30 meters of a known campus building
             val stopEntry = coordsToStopNames.entries.find { (coords, _) ->
                 abs(coords.lat - location.latitude) <= 0.0003 &&
                         abs(coords.long - location.longitude) <= 0.0003
@@ -143,6 +144,7 @@ object ActiveTrackingManager {
 
         val endTimestamp = System.currentTimeMillis()
         val elapsed = SystemClock.elapsedRealtime() - trackingStartTimeMillis.longValue
+        // calculate real wall-clock start time from monotonic elapsed time
         val startTimestamp = if (trackingStartTimeMillis.longValue > 0 && elapsed > 0) {
             System.currentTimeMillis() - elapsed
         } else {

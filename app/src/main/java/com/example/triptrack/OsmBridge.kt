@@ -12,6 +12,7 @@ class OsmBridge(
     @Keep
     @JavascriptInterface
     fun selectStop(stopNumber: Int) {
+        // JS interface calls run on a background thread, so post back to main thread for UI updates
         Handler(Looper.getMainLooper()).post {
             onStopSelected(stopNumber)
         }

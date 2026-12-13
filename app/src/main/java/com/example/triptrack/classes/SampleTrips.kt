@@ -411,6 +411,7 @@ object SampleTrips {
                         val sdf = java.text.SimpleDateFormat("h:mm a", java.util.Locale.US)
                         val parsed = sdf.parse(newTime)
                         if (parsed != null) {
+                            // keep the existing date while updating only hour and minute from the time picker
                             val cal = java.util.Calendar.getInstance()
                             val timeCal = java.util.Calendar.getInstance().apply { time = parsed }
                             cal.set(java.util.Calendar.HOUR_OF_DAY, timeCal.get(java.util.Calendar.HOUR_OF_DAY))

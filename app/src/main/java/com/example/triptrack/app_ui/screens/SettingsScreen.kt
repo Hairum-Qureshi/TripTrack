@@ -742,6 +742,7 @@ private fun SettingsSwitchOption(
     }
 }
 
+// send user directly to system settings if permissions were denied with "don't ask again"
 private fun openAppSettings(context: Context) {
     val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
         data = Uri.fromParts("package", context.packageName, null)
@@ -750,6 +751,7 @@ private fun openAppSettings(context: Context) {
     context.startActivity(intent)
 }
 
+// unwrap context to find host Activity for rationale checks
 private fun Context.findActivity(): Activity? {
     var ctx = this
     while (ctx is ContextWrapper) {

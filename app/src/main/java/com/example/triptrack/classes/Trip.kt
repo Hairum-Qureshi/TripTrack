@@ -25,6 +25,7 @@ data class Trip(
     val formattedDate: String
         get() {
             val sdf = SimpleDateFormat("MMM. d, yyyy", Locale.US)
+            // force UTC so dates match the stored timestamp regardless of local timezone
             sdf.timeZone = TimeZone.getTimeZone("UTC")
             val startStr = sdf.format(Date(startTime))
             val end = endTime

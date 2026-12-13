@@ -79,6 +79,7 @@ fun MapScreen(navController: NavController) {
                 "${trip.location}, United States"
             }
 
+            // fall back to default city coordinates if stop or GPS points aren't available
             val lat = trip.stops.firstOrNull { it.latitude != 0.0 }?.latitude
                 ?: trip.gpss.firstOrNull { it.latitude != 0.0 }?.latitude
                 ?: when {

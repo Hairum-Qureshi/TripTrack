@@ -3,7 +3,7 @@
 
 ## Project Description
 
-TripTrack is an Android application developed for CISC 482:
+TripTrack is an Android application developed for CISC 482/682:
 Human-Computer Interaction at the University of Delaware.
 
 The app helps users keep track of their trips, record visited
